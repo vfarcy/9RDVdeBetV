@@ -144,6 +144,61 @@
     .rules-body h3 { color: var(--burgundy); font-size: 1.35rem; margin: 24px 0 8px; }
     .rules-body ol, .rules-body ul { padding-left: 22px; }
     .rules-body li { margin: 6px 0; }
+    .quick-rules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0 8px;
+    }
+    .quick-rule {
+      padding: 13px;
+      border: 1px solid #e7ccd3;
+      border-radius: 10px;
+      background: #fff9f6;
+      text-align: center;
+    }
+    .quick-rule .step {
+      display: block;
+      color: var(--burgundy);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+    .first-move {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      padding: 14px;
+      border: 1px solid #e8c9d2;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fff8f5, #faeaf0);
+    }
+    .first-move-card, .first-move-place {
+      padding: 12px 10px;
+      border-radius: 8px;
+      text-align: center;
+      background: white;
+    }
+    .first-move-card strong {
+      display: block;
+      color: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      background: #c85f7d;
+    }
+    .first-move-arrow { color: var(--rose-gold); font-size: 1.5rem; }
+    .rule-note {
+      padding: 12px 14px;
+      border-left: 4px solid var(--amber);
+      background: #fff8e8;
+      margin: 10px 0;
+    }
+    .term {
+      color: var(--muted);
+      font-size: .84rem;
+    }
     .rules-table {
       width: 100%;
       border-collapse: collapse;
@@ -277,6 +332,16 @@
       .controls { justify-content: flex-start; max-width: none; }
       #hand .card { width: 52px; height: 78px; }
       #player-area { width: 100%; }
+      .quick-rules { grid-template-columns: 1fr; }
+      .first-move { grid-template-columns: 1fr; }
+      .first-move-arrow { transform: rotate(90deg); text-align: center; }
+      .rules-table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        font-size: .78rem;
+      }
+      .rules-table th, .rules-table td { min-width: 105px; }
     }
   </style>
 </head>
@@ -320,66 +385,103 @@
       <button class="secondary-button" id="btn-close-rules" type="button" aria-label="Fermer les règles">Fermer</button>
     </div>
     <div class="rules-body">
+      <h3>À lire en 30 secondes</h3>
       <p>
-        B. et V. écrivent chacun leur version d'une histoire d'amour autour de neuf rendez-vous.
-        Chaque joueur compose des preuves d'affection avec six familles d'émotions,
-        numérotées de 1 à 9 selon leur intensité.
+        Vous jouez <strong>B.</strong>, face à <strong>V.</strong>. Votre objectif est de remporter
+        des rendez-vous avec de meilleures séries de trois émotions.
+      </p>
+      <div class="quick-rules">
+        <div class="quick-rule">
+          <span class="step">1</span>
+          <strong>Choisissez</strong><br>
+          une émotion dans la main.
+        </div>
+        <div class="quick-rule">
+          <span class="step">2</span>
+          <strong>Posez</strong><br>
+          cette carte sur un rendez-vous.
+        </div>
+        <div class="quick-rule">
+          <span class="step">3</span>
+          <strong>Scellez</strong><br>
+          votre rendez-vous dès qu'il est imbatable.
+        </div>
+      </div>
+      <div class="rule-note">
+        <strong>Vous gagnez immédiatement avec :</strong> 5 rendez-vous au total
+        <strong>ou</strong> 3 rendez-vous côte à côte.
+      </div>
+
+      <h3>Votre premier coup, en exemple</h3>
+      <div class="first-move">
+        <div class="first-move-card">
+          <strong>♡ Tendresse 4</strong>
+          Une carte de votre main
+        </div>
+        <div class="first-move-arrow" aria-hidden="true">→</div>
+        <div class="first-move-place">
+          <strong>Rendez-vous 1</strong><br>
+          Premier regard
+        </div>
+      </div>
+      <p>
+        Cliquez d'abord sur <strong>Tendresse 4</strong>, puis sur
+        <strong>Premier regard</strong>. La carte se place de votre côté.
+        Le jeu pioche automatiquement une carte à sa place, puis V. joue.
       </p>
 
-      <h3>Une histoire qui se dessine</h3>
-      <p>Vous remportez immédiatement l'histoire de B. &amp; V. si vous accomplissez l'une de ces conditions :</p>
+      <h3>Avant de jouer : ce qui se trouve sur le plateau</h3>
       <ul>
-        <li><strong>trois rendez-vous consécutifs</strong>, comme le café, la promenade et le clair de lune ;</li>
-        <li><strong>cinq rendez-vous au total</strong>, à n'importe quel endroit du récit.</li>
+        <li>Il y a <strong>9 rendez-vous</strong>, numérotés de gauche à droite.</li>
+        <li>B. joue en bas de chaque rendez-vous ; V. joue en haut.</li>
+        <li>Chaque côté peut y poser au maximum <strong>3 cartes</strong>.</li>
+        <li>La main contient toujours 6 cartes tant que la pioche le permet.</li>
+        <li>Une fois un rendez-vous scellé, plus aucune carte ne peut y être posée.</li>
       </ul>
 
-      <h3>Déroulement d'un tour</h3>
-      <ol>
-        <li>Vous pouvez sceller un ou plusieurs rendez-vous si l'affection de B. y est déjà impossible à dépasser.</li>
-        <li>Sélectionnez une émotion dans la main de B.</li>
-        <li>Posez-la de son côté d'un rendez-vous libre contenant moins de trois émotions.</li>
-        <li>Prenez automatiquement une nouvelle émotion si le livre de souvenirs n'est pas vide.</li>
-        <li>Après avoir joué, vous pouvez encore sceller des rendez-vous prouvés, puis laisser V. répondre.</li>
-      </ol>
+      <h3>Les six familles d'émotions</h3>
       <p>
-        Chaque rendez-vous accueille au maximum trois émotions de B. et trois émotions de V.
-        Une histoire scellée ne peut plus recevoir de cartes.
+        Tendresse, confiance, complicité, admiration, passion et promesse correspondent
+        aux six couleurs du jeu. Chaque famille contient une seule carte de chaque intensité,
+        de <strong>1 à 9</strong>.
+      </p>
+      <p class="term">
+        Conseil : le symbole et la couleur indiquent la famille ; le chiffre indique l'intensité.
       </p>
 
-      <h3>Les six émotions</h3>
-      <p>Tendresse, confiance, complicité, admiration, passion et promesse forment les six familles d'émotions.</p>
-
-      <h3>Force des preuves d'affection</h3>
+      <h3>Comment former une preuve d'affection</h3>
       <p>
-        Une preuve est toujours composée de trois émotions. La catégorie compte avant l'intensité :
-        une harmonie parfaite, même discrète, l'emporte sur n'importe quel trio identique.
+        Quand B. possède trois cartes sur un rendez-vous, elle forme une preuve.
+        V. construit également une preuve de trois cartes. On compare toujours d'abord
+        le <strong>rang de la formation</strong>, puis seulement son <strong>total</strong>.
       </p>
       <table class="rules-table">
         <thead>
-          <tr><th>Rang</th><th>Formation</th><th>Condition</th></tr>
+          <tr><th>Rang</th><th>Nom dans cette histoire</th><th>Équivalent classique</th><th>Comment la reconnaître</th></tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td>Harmonie parfaite</td><td>Trois intensités consécutives appartenant à la même émotion.</td></tr>
-          <tr><td>2</td><td>Évidence</td><td>Trois intensités identiques, dans une ou plusieurs émotions.</td></tr>
-          <tr><td>3</td><td>Un même élan</td><td>Trois cartes de la même émotion, sans progression consécutive.</td></tr>
-          <tr><td>4</td><td>Progression</td><td>Trois intensités consécutives, appartenant à plusieurs émotions.</td></tr>
-          <tr><td>5</td><td>Émotions libres</td><td>Toute autre combinaison ; seule la somme des intensités compte.</td></tr>
+          <tr><td>1</td><td>Harmonie parfaite</td><td>Suite couleur</td><td>Trois chiffres consécutifs de la même famille : Confiance 2-3-4.</td></tr>
+          <tr><td>2</td><td>Évidence</td><td>Brelan</td><td>Même chiffre sur les trois cartes : 8-8-8.</td></tr>
+          <tr><td>3</td><td>Un même élan</td><td>Couleur</td><td>Trois cartes de la même famille, sans suite : Tendresse 2-5-9.</td></tr>
+          <tr><td>4</td><td>Progression</td><td>Suite</td><td>Trois chiffres consécutifs : 3-4-5, peu importe les familles.</td></tr>
+          <tr><td>5</td><td>Émotions libres</td><td>Somme</td><td>Aucune formation ci-dessus ; on additionne les trois chiffres.</td></tr>
         </tbody>
       </table>
-      <p>
-        Si deux joueurs forment la même catégorie, celui dont les émotions ont l'intensité totale la plus élevée gagne.
-        Aucune famille d'émotions n'est plus forte qu'une autre.
-      </p>
+      <div class="rule-note">
+        Une harmonie parfaite, même avec un petit total, bat toutes les évidences.
+        À rang identique, la formation au total le plus élevé gagne.
+      </div>
 
-      <h3>Exemples détaillés</h3>
+      <h3>Comparaisons expliquées</h3>
       <div class="example">
         <strong>Harmonie parfaite contre évidence.</strong>
         Tendresse 1 + Tendresse 2 + Tendresse 3 bat Passion 9 + Confiance 9 + Admiration 9.
-        L'harmonie est la preuve de rang 1, même si son total n'est que de 6.
+        Le rang 1 bat le rang 2 : ici, 6 peut donc battre 27.
       </div>
       <div class="example">
-        <strong>Deux évidences.</strong>
-        Intensité 8 de Tendresse, Confiance et Passion, total 24, bat trois intensités 6, total 18.
+        <strong>Deux formations du même rang.</strong>
+        Une évidence 8-8-8, total 24, bat une évidence 6-6-6, total 18.
+        On compare alors les sommes.
       </div>
       <div class="example">
         <strong>Un même élan contre progression.</strong>
@@ -387,17 +489,16 @@
         Admiration 8 + Promesse 9, qui forme seulement une progression de total 24.
       </div>
       <div class="example">
-        <strong>Émotions libres.</strong>
-        Tendresse 9 + Passion 7 + Confiance 1 donne 17 et bat Admiration 8 +
-        Complicité 5 + Promesse 2, qui donne 15, si aucune autre catégorie ne se forme.
-      </div>
-      <div class="example">
         <strong>Égalité parfaite.</strong>
         Si les deux preuves ont la même catégorie et le même total, le rendez-vous revient à celui
         qui a complété ses trois émotions en premier.
       </div>
 
-      <h3>Quand sceller un rendez-vous ?</h3>
+      <h3>Poser une carte et sceller sont deux actions différentes</h3>
+      <ol>
+        <li><strong>Poser</strong> ajoute une seule émotion sur votre côté d'un rendez-vous.</li>
+        <li><strong>Sceller</strong> attribue le rendez-vous à un camp ; ce n'est possible qu'avec trois émotions de votre côté.</li>
+      </ol>
       <p>
         Vous pouvez sceller un rendez-vous dès que B. y a trois émotions et que V. ne peut plus
         former une preuve plus forte. Pour une preuve encore incomplète, le jeu examine toutes
@@ -409,11 +510,28 @@
         <li>Lorsqu'un total et une catégorie sont identiques, le premier à avoir complété ses émotions gagne.</li>
       </ul>
 
-      <h3>Conseil pédagogique</h3>
+      <h3>Ordre complet d'un tour</h3>
+      <ol>
+        <li>Avant de poser, scellez les rendez-vous déjà prouvés si vous le souhaitez.</li>
+        <li>Sélectionnez puis posez exactement une émotion.</li>
+        <li>Une nouvelle carte arrive automatiquement depuis la pioche si possible.</li>
+        <li>Si un bouton apparaît, choisissez vos rendez-vous à sceller.</li>
+        <li>Cliquez sur <strong>À V. de répondre</strong>, si ce bouton est proposé.</li>
+        <li>V. joue, scelle ses preuves certaines, puis le tour revient à B.</li>
+      </ol>
+
+      <h3>Comment une partie se termine</h3>
       <p>
-        Ne regardez pas uniquement l'intensité totale. Construire une harmonie forte est souvent prioritaire.
-        Surveillez aussi les rendez-vous voisins : un souvenir plus modeste, placé au bon endroit,
-        peut compléter trois chapitres consécutifs.
+        Le jeu se termine immédiatement dès qu'un camp obtient cinq rendez-vous ou trois rendez-vous
+        consécutifs. Si aucun camp ne peut plus poser de carte, les rendez-vous encore prouvables
+        sont scellés automatiquement. S'il n'y a toujours pas de vainqueur, l'histoire reste ouverte.
+      </p>
+
+      <h3>Conseil pour débuter</h3>
+      <p>
+        Cherchez d'abord une série forte, plutôt que trois gros chiffres sans rapport.
+        Gardez aussi un œil sur les rendez-vous voisins : gagner trois chapitres côte à côte
+        termine parfois l'histoire plus vite que de courir après cinq rendez-vous.
       </p>
     </div>
   </dialog>
