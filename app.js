@@ -1,0 +1,420 @@
+// --- CONSTANTES & UTILITAIRES ---
+const COLORS = [
+  { name: 'Tendresse', symbol: '♡', hex: '#c85f7d' },
+  { name: 'Confiance', symbol: '✧', hex: '#6f86a9' },
+  { name: 'Complicité', symbol: '☘', hex: '#729267' },
+  { name: 'Admiration', symbol: '✦', hex: '#c49a3d' },
+  { name: 'Passion', symbol: '♥', hex: '#8f2747' },
+  { name: 'Promesse', symbol: '∞', hex: '#a069a5' }
+];
+
+const RENDEZVOUS = [
+  'Premier regard',
+  'Lettre secrète',
+  'Jardin d’hiver',
+  'Café de minuit',
+  'Promenade à deux',
+  'Bal masqué',
+  'Clair de lune',
+  'Main dans la main',
+  'Retrouvailles'
+];
+
+// Encodage carte : entier 0..53 (color = Math.floor(id / 9), value = (id % 9) + 1)
+export const cardColor = (id) => Math.floor(id / 9);
+export const cardValue = (id) => (id % 9) + 1;
+
+/**
+ * Évalue une combinaison complète de 3 cartes.
+ * Retourne un score strictement comparable : plus élevé = plus fort.
+ * Catégories :
+ * 4 = Suite couleur (400 + somme)
+ * 3 = Brelan (300 + somme)
+ * 2 = Couleur (200 + somme)
+ * 1 = Suite (100 + somme)
+ * 0 = Somme simple (0 + somme)
+ */
+export function evaluateCombo(cards) {
+  const c0 = cardColor(cards[0]), c1 = cardColor(cards[1]), c2 = cardColor(cards[2]);
+  const v = [cardValue(cards[0]), cardValue(cards[1]), cardValue(cards[2])].sort((a, b) => a - b);
+  const sum = v[0] + v[1] + v[2];
+  const isFlush = (c0 === c1 && c1 === c2);
+  const isStraight = (v[0] + 1 === v[1] && v[1] + 1 === v[2]);
+
+  if (isFlush && isStraight) return 400 + sum;
+  if (v[0] === v[1] && v[1] === v[2]) return 300 + sum;
+  if (isFlush) return 200 + sum;
+  if (isStraight) return 100 + sum;
+  return sum;
+}
+
+/**
+ * Vérifie si `side` ('player' ou 'ai') peut sceller mathématiquement le rendez-vous `stoneIdx`.
+ * Règle du jeu : un camp peut sceller un rendez-vous s'il a posé 3 émotions ET que
+ * l'adversaire ne peut en aucun cas former une combinaison strictement supérieure
+ * (ou égale si le défenseur a posé sa 3e carte en second, selon la règle du premier arrivé).
+ */
+export function canClaimStone(stones, stoneIdx, side, ownHand = []) {
+  const stone = stones[stoneIdx];
+  if (stone.owner !== null) return false;
+  const myCards = stone[side];
+  const oppSide = side === 'player' ? 'ai' : 'player';
+  const oppCards = stone[oppSide];
+
+  if (myCards.length < 3) return false;
+  const myScore = evaluateCombo(myCards);
+
+  // Si l'adversaire a déjà 3 cartes, comparaison directe
+  if (oppCards.length === 3) {
+    const oppScore = evaluateCombo(oppCards);
+    return myScore > oppScore || (myScore === oppScore && stone.firstToThree === side);
+  }
+
+  // Lister toutes les émotions visibles sur les 9 rendez-vous.
+  const visible = new Uint8Array(54);
+  for (const c of ownHand) visible[c] = 1;
+  for (let i = 0; i < 9; i++) {
+    for (const c of stones[i].player) visible[c] = 1;
+    for (const c of stones[i].ai) visible[c] = 1;
+  }
+  const unknownPool = [];
+  for (let id = 0; id < 54; id++) {
+    if (!visible[id]) unknownPool.push(id);
+  }
+
+  // Tester toutes les complétions possibles pour l'adversaire avec les cartes non jouées
+  const needed = 3 - oppCards.length;
+  if (needed === 1) {
+    for (let i = 0; i < unknownPool.length; i++) {
+      if (evaluateCombo([oppCards[0], oppCards[1], unknownPool[i]]) > myScore) return false;
+    }
+    return true;
+  }
+  if (needed === 2) {
+    for (let i = 0; i < unknownPool.length; i++) {
+      for (let j = i + 1; j < unknownPool.length; j++) {
+        if (evaluateCombo([oppCards[0], unknownPool[i], unknownPool[j]]) > myScore) return false;
+      }
+    }
+    return true;
+  }
+  if (needed === 3) {
+    // Optimisation : vérifier seulement la meilleure combinaison possible dans unknownPool
+    for (let i = 0; i < unknownPool.length; i++) {
+      for (let j = i + 1; j < unknownPool.length; j++) {
+        for (let k = j + 1; k < unknownPool.length; k++) {
+          if (evaluateCombo([unknownPool[i], unknownPool[j], unknownPool[k]]) > myScore) return false;
+        }
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
+export function checkWinner(stones) {
+  let playerCount = 0;
+  let aiCount = 0;
+  for (let i = 0; i < 9; i++) {
+    if (stones[i].owner === 'player') playerCount++;
+    if (stones[i].owner === 'ai') aiCount++;
+    if (i <= 6) {
+      if (stones[i].owner === 'player' && stones[i+1].owner === 'player' && stones[i+2].owner === 'player') return 'player';
+      if (stones[i].owner === 'ai' && stones[i+1].owner === 'ai' && stones[i+2].owner === 'ai') return 'ai';
+    }
+  }
+  if (playerCount >= 5) return 'player';
+  if (aiCount >= 5) return 'ai';
+  return null;
+}
+
+// --- ÉTAT DU JEU ---
+let aiWorker = null;
+let gameId = 0;
+let game = null;
+
+function startNewGame() {
+  gameId++;
+  if (aiWorker) aiWorker.terminate();
+
+  aiWorker = new Worker('ai.worker.js', { type: 'module' });
+  aiWorker.onmessage = handleAiMessage;
+  aiWorker.onerror = handleAiError;
+  aiWorker.onmessageerror = handleAiError;
+
+  const deck = Array.from({ length: 54 }, (_, i) => i);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+
+  game = {
+    deck,
+    playerHand: deck.splice(0, 6).sort((a, b) => a - b),
+    aiHand: deck.splice(0, 6), // Connue uniquement du moteur/arbitre, jamais envoyée comme triche à l'IA
+    stones: Array.from({ length: 9 }, () => ({
+      player: [],
+      ai: [],
+      owner: null,
+      firstToThree: null
+    })),
+    turn: 'player',
+    selectedCardIdx: null,
+    awaitingEndTurn: false,
+    winner: null,
+    lastSimCount: 0
+  };
+
+  setStatus("À B. d’écrire : choisissez une émotion, puis un rendez-vous.");
+  render();
+}
+
+function setStatus(msg) {
+  document.getElementById('status').textContent = msg;
+}
+
+function renderCard(id) {
+  const col = COLORS[cardColor(id)];
+  const val = cardValue(id);
+  return `<div class="card" title="${col.name} ${val}" aria-label="${col.name}, intensité ${val}" style="background:${col.hex}"><span>${col.symbol} ${val}</span></div>`;
+}
+
+function render() {
+  document.getElementById('deck-info').textContent =
+    `Livre de souvenirs : ${game.deck.length} cartes | Réflexion de V. : ${game.lastSimCount.toLocaleString()} hypothèses`;
+
+  const boardEl = document.getElementById('board');
+  boardEl.innerHTML = '';
+
+  game.stones.forEach((stone, idx) => {
+    const div = document.createElement('div');
+    const isPlayable = !game.winner && game.turn === 'player' && !game.awaitingEndTurn && !stone.owner && stone.player.length < 3 && game.selectedCardIdx !== null;
+    div.className = `stone ${stone.owner ? 'won-' + stone.owner : ''} ${isPlayable ? 'playable' : ''}`;
+
+    const claimable = !game.winner && game.turn === 'player' &&
+      canClaimStone(game.stones, idx, 'player', game.playerHand);
+
+    div.innerHTML = `
+      <div class="slot ai-slot">
+        ${stone.ai.map(renderCard).join('')}
+      </div>
+      <div class="stone-center">
+        <strong>Rendez-vous ${idx + 1}</strong>
+        <span class="rendezvous-name">${RENDEZVOUS[idx]}</span>
+        ${stone.owner ? (stone.owner === 'player' ? '💕 B.' : '💌 V.') : '♡ À écrire'}
+        ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce moment</button>` : ''}
+      </div>
+      <div class="slot player-slot">
+        ${stone.player.map(renderCard).join('')}
+      </div>
+    `;
+
+    div.onclick = (e) => {
+      if (e.target.dataset.claim !== undefined) {
+        e.stopPropagation();
+        claimByPlayer(Number(e.target.dataset.claim));
+        return;
+      }
+      playPlayerCard(idx);
+    };
+    boardEl.appendChild(div);
+  });
+
+  const handEl = document.getElementById('hand');
+  const finishTurnBtn = document.getElementById('btn-finish-turn');
+  finishTurnBtn.hidden = !game.awaitingEndTurn || Boolean(game.winner);
+  handEl.innerHTML = '';
+  game.playerHand.forEach((cardId, idx) => {
+    const div = document.createElement('div');
+    div.className = `card ${game.selectedCardIdx === idx ? 'selected' : ''}`;
+    div.style.background = COLORS[cardColor(cardId)].hex;
+    div.textContent = `${COLORS[cardColor(cardId)].symbol} ${cardValue(cardId)}`;
+    div.title = `${COLORS[cardColor(cardId)].name} — intensité ${cardValue(cardId)}`;
+    div.setAttribute('aria-label', `${COLORS[cardColor(cardId)].name}, intensité ${cardValue(cardId)}`);
+    div.onclick = () => {
+      if (game.winner || game.turn !== 'player' || game.awaitingEndTurn) return;
+      game.selectedCardIdx = (game.selectedCardIdx === idx) ? null : idx;
+      render();
+    };
+    handEl.appendChild(div);
+  });
+}
+
+function claimByPlayer(stoneIdx) {
+  if (!canClaimStone(game.stones, stoneIdx, 'player', game.playerHand)) return;
+  game.stones[stoneIdx].owner = 'player';
+  const w = checkWinner(game.stones);
+  if (w) {
+    game.winner = w;
+    setStatus("💕 B. a remporté l’histoire de B. & V. !");
+  }
+  render();
+}
+
+function playPlayerCard(stoneIdx) {
+  if (game.winner || game.turn !== 'player' || game.awaitingEndTurn || game.selectedCardIdx === null) return;
+  const stone = game.stones[stoneIdx];
+  if (stone.owner || stone.player.length >= 3) return;
+
+  const [cardId] = game.playerHand.splice(game.selectedCardIdx, 1);
+  stone.player.push(cardId);
+  if (stone.player.length === 3 && stone.firstToThree === null) {
+    stone.firstToThree = 'player';
+  }
+  game.selectedCardIdx = null;
+
+  if (game.deck.length > 0) {
+    game.playerHand.push(game.deck.pop());
+    game.playerHand.sort((a, b) => a - b);
+  }
+
+  if (game.stones.some((s, idx) =>
+    !s.owner && canClaimStone(game.stones, idx, 'player', game.playerHand)
+  )) {
+    game.awaitingEndTurn = true;
+    setStatus("Un rendez-vous peut être scellé, puis V. pourra répondre.");
+    render();
+    return;
+  }
+
+  continueAfterPlayerMove();
+}
+
+function continueAfterPlayerMove() {
+  if (game.winner) return;
+  game.awaitingEndTurn = false;
+  game.selectedCardIdx = null;
+
+  if (!canSidePlay('ai')) {
+    if (canSidePlay('player')) {
+      game.turn = 'player';
+      setStatus("V. s’efface… C’est encore à B. d’écrire.");
+      render();
+    } else {
+      finalizeGame();
+    }
+    return;
+  }
+
+  game.turn = 'ai';
+  setStatus("💭 V. choisit l’émotion de sa réponse…");
+  render();
+
+  const timeBudgetMs = Number(document.getElementById('ai-time').value);
+  aiWorker.postMessage({
+    type: 'THINK',
+    gameId,
+    aiHand: [...game.aiHand],
+    playerHandSize: game.playerHand.length,
+    stones: JSON.parse(JSON.stringify(game.stones)),
+    deckCount: game.deck.length,
+    timeBudgetMs
+  });
+}
+
+function handleAiMessage(e) {
+  if (e.data.type === 'MOVE' && e.data.gameId === gameId) {
+    const { claimsBefore, stoneIdx, cardId, claimsAfter, simCount } = e.data;
+    game.lastSimCount = simCount;
+
+    // 1. Rendez-vous scellés par V. avant de jouer
+    for (const idx of claimsBefore) {
+      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) game.stones[idx].owner = 'ai';
+    }
+    if (checkAndHandleEnd()) return;
+
+    // 2. Réponse de V.
+    if (cardId !== null && stoneIdx !== null) {
+      const handPos = game.aiHand.indexOf(cardId);
+      if (handPos !== -1) game.aiHand.splice(handPos, 1);
+      const stone = game.stones[stoneIdx];
+      stone.ai.push(cardId);
+      if (stone.ai.length === 3 && stone.firstToThree === null) {
+        stone.firstToThree = 'ai';
+      }
+      if (game.deck.length > 0) {
+        game.aiHand.push(game.deck.pop());
+      }
+    }
+
+    // 3. Rendez-vous scellés par V. après sa réponse
+    for (const idx of claimsAfter) {
+      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) game.stones[idx].owner = 'ai';
+    }
+    if (checkAndHandleEnd()) return;
+
+    // Vérifier si le joueur humain peut jouer
+    const canPlayerPlay = game.playerHand.length > 0 && game.stones.some(s => !s.owner && s.player.length < 3);
+    if (!canPlayerPlay) {
+      if (canSidePlay('ai')) {
+        continueAiTurn();
+      } else {
+        finalizeGame();
+      }
+      return;
+    }
+
+    game.turn = 'player';
+    setStatus("À B. de poursuivre le récit.");
+    render();
+  }
+}
+
+function handleAiError() {
+  if (!game || game.winner) return;
+  game.winner = 'draw';
+  game.awaitingEndTurn = false;
+  setStatus("V. a perdu le fil de l’histoire. Commencez un nouveau récit.");
+  render();
+}
+
+function continueAiTurn() {
+  continueAfterPlayerMove();
+}
+
+function canSidePlay(side) {
+  const hand = side === 'player' ? game.playerHand : game.aiHand;
+  return hand.length > 0 && game.stones.some(s =>
+    !s.owner && s[side].length < 3
+  );
+}
+
+function checkAndHandleEnd() {
+  const w = checkWinner(game.stones);
+  if (w) {
+    game.winner = w;
+    setStatus(w === 'player'
+      ? "💕 B. a composé une histoire inoubliable avec V. !"
+      : "💌 V. a trouvé le plus beau fil de l’histoire.");
+    render();
+    return true;
+  }
+  return false;
+}
+
+function finalizeGame() {
+  for (let i = 0; i < 9; i++) {
+    if (canClaimStone(game.stones, i, 'player', game.playerHand)) {
+      game.stones[i].owner = 'player';
+    }
+    if (canClaimStone(game.stones, i, 'ai', game.aiHand)) {
+      game.stones[i].owner = 'ai';
+    }
+  }
+  if (!checkAndHandleEnd()) {
+    game.winner = 'draw';
+    setStatus("Cette histoire reste ouverte : ni B. ni V. n’a pu sceller cinq moments ou trois chapitres consécutifs.");
+    render();
+  }
+}
+
+document.getElementById('btn-new').onclick = startNewGame;
+document.getElementById('btn-finish-turn').onclick = continueAfterPlayerMove;
+const rulesDialog = document.getElementById('rules-dialog');
+document.getElementById('btn-rules').onclick = () => rulesDialog.showModal();
+document.getElementById('btn-close-rules').onclick = () => rulesDialog.close();
+rulesDialog.addEventListener('click', (event) => {
+  if (event.target === rulesDialog) rulesDialog.close();
+});
+startNewGame();
+

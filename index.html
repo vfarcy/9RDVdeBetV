@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B. & V. — Les neuf rendez-vous</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --burgundy: #6b1d3a;
+      --burgundy-dark: #491126;
+      --rose-gold: #c67d63;
+      --cream: #fcf8f3;
+      --paper: #fffdf9;
+      --ink: #4b3540;
+      --muted: #8c6f7b;
+      --rose: #f5dfe5;
+      --amber: #d7a54a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(198, 125, 99, 0.12), transparent 26%),
+        radial-gradient(circle at 88% 92%, rgba(107, 29, 58, 0.08), transparent 28%),
+        var(--cream);
+      color: var(--ink);
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 1180px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(252,246,239,.96));
+      padding: 14px 20px;
+      border-radius: 18px;
+      border: 1px solid #ebcbd4;
+      box-shadow: 0 14px 32px -20px rgba(73, 17, 38, 0.38);
+    }
+    .identity { display: flex; align-items: center; gap: 12px; }
+    .monogram {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 15px;
+      color: #fff6e9;
+      background: linear-gradient(145deg, var(--burgundy-dark), #a8385d);
+      border: 1px solid #d9ad73;
+      box-shadow: 0 8px 18px -10px var(--burgundy);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      font-style: italic;
+      font-weight: 700;
+    }
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    h1 { margin: 0; color: var(--burgundy-dark); font-size: clamp(1.45rem, 3vw, 2rem); line-height: .95; }
+    .subtitle { color: var(--rose-gold); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-style: italic; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .secondary-button {
+      background: #fffaf7;
+      color: var(--burgundy);
+      border: 1px solid #e7bcc8;
+    }
+    .secondary-button:hover { background: #faeaf0; }
+    button {
+      background: linear-gradient(135deg, var(--burgundy), #9d3155);
+      color: white;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .14s ease, box-shadow .18s ease, background .18s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 7px 16px -10px var(--burgundy); }
+    button:disabled { background: #e7dfe1; color: #9c8a90; cursor: not-allowed; }
+    button.claim-btn {
+      background: linear-gradient(135deg, #f3d7a4, #e9bc68);
+      color: #5d3a0b;
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      margin-top: 7px;
+      width: 100%;
+    }
+    button.claim-btn:hover { background: #efd08e; }
+    #status {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.3rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--burgundy);
+      margin: 0 0 14px;
+      min-height: 24px;
+      text-align: center;
+    }
+    #turn-actions {
+      min-height: 36px;
+      margin-top: -8px;
+      margin-bottom: 8px;
+    }
+    #turn-actions button { background: linear-gradient(135deg, #f3d7a4, #e9bc68); color: #5d3a0b; }
+    dialog {
+      width: min(760px, calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      padding: 0;
+      border: 1px solid #e1aebb;
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 24px 70px rgba(73, 17, 38, 0.32);
+    }
+    dialog::backdrop { background: rgba(73, 17, 38, 0.48); backdrop-filter: blur(3px); }
+    .rules-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 16px 20px;
+      background: rgba(255,253,249,.96);
+      border-bottom: 1px solid #ead6dc;
+    }
+    .rules-header h2 { margin: 0; color: var(--burgundy-dark); font-size: 1.8rem; }
+    .rules-body {
+      padding: 4px 20px 24px;
+      line-height: 1.55;
+    }
+    .rules-body h3 { color: var(--burgundy); font-size: 1.35rem; margin: 24px 0 8px; }
+    .rules-body ol, .rules-body ul { padding-left: 22px; }
+    .rules-body li { margin: 6px 0; }
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+    .rules-table th, .rules-table td {
+      padding: 9px 10px;
+      border: 1px solid #e7ccd3;
+      text-align: left;
+      vertical-align: top;
+    }
+    .rules-table th { background: #f9e9ed; color: var(--burgundy-dark); }
+    .example {
+      padding: 12px 14px;
+      margin: 10px 0;
+      border-left: 4px solid var(--rose-gold);
+      border-radius: 4px;
+      background: #fdf3ef;
+    }
+    .example strong { color: var(--burgundy); }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 9px;
+      width: 100%;
+      max-width: 1180px;
+    }
+    .stone {
+      background: linear-gradient(165deg, #fffdfa 0%, #faeee7 100%);
+      border: 2px solid #ead7d2;
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 310px;
+      box-shadow: 0 10px 24px -20px rgba(73, 17, 38, .62), inset 0 1px rgba(255,255,255,.9);
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .stone.playable:hover {
+      border-color: var(--rose-gold);
+      cursor: pointer;
+      transform: translateY(-3px);
+      box-shadow: 0 13px 28px -18px rgba(107,29,58,.55);
+    }
+    .stone.won-player { border-color: #b14a6a; background: linear-gradient(165deg, #fff8fa, #f7dce5); }
+    .stone.won-ai { border-color: #b68a3a; background: linear-gradient(165deg, #fffaf0, #f3e4c3); }
+    .slot {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 98px;
+      justify-content: flex-end;
+    }
+    .slot.ai-slot { justify-content: flex-start; }
+    .stone-center {
+      text-align: center;
+      padding: 6px 2px;
+      border-top: 1px dashed #dcbfc7;
+      border-bottom: 1px dashed #dcbfc7;
+      font-size: .78rem;
+      color: var(--burgundy-dark);
+    }
+    .stone-center strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.02rem; }
+    .rendezvous-name { display: block; min-height: 2.2em; margin-top: 2px; color: var(--muted); font-size: .7rem; }
+    .card {
+      height: 30px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+      user-select: none;
+      border: 1px solid rgba(255,255,255,.62);
+      box-shadow: 0 4px 8px -6px rgba(73,17,38,.7);
+    }
+    #player-area {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border: 1px solid #ead2d9;
+      border-radius: 16px;
+      background: rgba(255,253,249,.88);
+    }
+    #hand { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    #hand .card {
+      width: 64px;
+      height: 94px;
+      font-size: 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 3px solid rgba(255,255,255,0.15);
+      transition: transform 0.15s, border-color 0.15s;
+      box-shadow: 0 12px 22px -16px rgba(73,17,38,.8);
+    }
+    #hand .card:hover { transform: translateY(-4px); }
+    #hand .card.selected {
+      border-color: #fff4c7;
+      transform: translateY(-10px);
+      box-shadow: 0 15px 26px -12px rgba(73,17,38,.55);
+    }
+    .stats { font-size: .8rem; color: var(--muted); }
+    select {
+      padding: 7px 10px;
+      border: 1px solid #e3bdc8;
+      border-radius: 9px;
+      background: white;
+      color: var(--burgundy-dark);
+      font-family: inherit;
+    }
+    @media (max-width: 900px) {
+      body { padding: 12px; }
+      header { align-items: flex-start; gap: 14px; }
+      .controls { max-width: 330px; }
+      #board {
+        grid-template-columns: repeat(9, 112px);
+        overflow-x: auto;
+        justify-content: start;
+        padding: 0 2px 12px;
+      }
+    }
+    @media (max-width: 620px) {
+      header { flex-direction: column; }
+      .controls { justify-content: flex-start; max-width: none; }
+      #hand .card { width: 52px; height: 78px; }
+      #player-area { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="identity">
+      <div class="monogram" aria-hidden="true">B&amp;V</div>
+      <div>
+        <h1>Les neuf rendez-vous <span class="subtitle">de B. &amp; V.</span></h1>
+        <div class="stats" id="deck-info">Livre de souvenirs : 42 cartes | Réflexion de V. : -</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="secondary-button" id="btn-rules" type="button">Règles du jeu</button>
+      <label style="font-size:0.8rem; color:var(--muted);">Temps de V. :
+        <select id="ai-time">
+          <option value="400">Pressé (400 ms)</option>
+          <option value="900" selected>Attentionné (900 ms)</option>
+          <option value="1800">Passionné (1,8 s)</option>
+        </select>
+      </label>
+      <button id="btn-new">Nouvelle histoire</button>
+    </div>
+  </header>
+
+  <div id="status">Initialisation...</div>
+  <div id="turn-actions">
+    <button id="btn-finish-turn" hidden>À V. de répondre</button>
+  </div>
+  <div id="board"></div>
+
+  <div id="player-area">
+    <div id="hand"></div>
+    <div class="stats">Choisissez une émotion pour B., puis le rendez-vous qui l'accueillera. Une histoire peut être scellée avant ou après votre carte.</div>
+  </div>
+
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <div class="rules-header">
+      <h2 id="rules-title">B. &amp; V. — Les règles des rendez-vous</h2>
+      <button class="secondary-button" id="btn-close-rules" type="button" aria-label="Fermer les règles">Fermer</button>
+    </div>
+    <div class="rules-body">
+      <p>
+        B. et V. écrivent chacun leur version d'une histoire d'amour autour de neuf rendez-vous.
+        Chaque joueur compose des preuves d'affection avec six familles d'émotions,
+        numérotées de 1 à 9 selon leur intensité.
+      </p>
+
+      <h3>Une histoire qui se dessine</h3>
+      <p>Vous remportez immédiatement l'histoire de B. &amp; V. si vous accomplissez l'une de ces conditions :</p>
+      <ul>
+        <li><strong>trois rendez-vous consécutifs</strong>, comme le café, la promenade et le clair de lune ;</li>
+        <li><strong>cinq rendez-vous au total</strong>, à n'importe quel endroit du récit.</li>
+      </ul>
+
+      <h3>Déroulement d'un tour</h3>
+      <ol>
+        <li>Vous pouvez sceller un ou plusieurs rendez-vous si l'affection de B. y est déjà impossible à dépasser.</li>
+        <li>Sélectionnez une émotion dans la main de B.</li>
+        <li>Posez-la de son côté d'un rendez-vous libre contenant moins de trois émotions.</li>
+        <li>Prenez automatiquement une nouvelle émotion si le livre de souvenirs n'est pas vide.</li>
+        <li>Après avoir joué, vous pouvez encore sceller des rendez-vous prouvés, puis laisser V. répondre.</li>
+      </ol>
+      <p>
+        Chaque rendez-vous accueille au maximum trois émotions de B. et trois émotions de V.
+        Une histoire scellée ne peut plus recevoir de cartes.
+      </p>
+
+      <h3>Les six émotions</h3>
+      <p>Tendresse, confiance, complicité, admiration, passion et promesse forment les six familles d'émotions.</p>
+
+      <h3>Force des preuves d'affection</h3>
+      <p>
+        Une preuve est toujours composée de trois émotions. La catégorie compte avant l'intensité :
+        une harmonie parfaite, même discrète, l'emporte sur n'importe quel trio identique.
+      </p>
+      <table class="rules-table">
+        <thead>
+          <tr><th>Rang</th><th>Formation</th><th>Condition</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Harmonie parfaite</td><td>Trois intensités consécutives appartenant à la même émotion.</td></tr>
+          <tr><td>2</td><td>Évidence</td><td>Trois intensités identiques, dans une ou plusieurs émotions.</td></tr>
+          <tr><td>3</td><td>Un même élan</td><td>Trois cartes de la même émotion, sans progression consécutive.</td></tr>
+          <tr><td>4</td><td>Progression</td><td>Trois intensités consécutives, appartenant à plusieurs émotions.</td></tr>
+          <tr><td>5</td><td>Émotions libres</td><td>Toute autre combinaison ; seule la somme des intensités compte.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Si deux joueurs forment la même catégorie, celui dont les émotions ont l'intensité totale la plus élevée gagne.
+        Aucune famille d'émotions n'est plus forte qu'une autre.
+      </p>
+
+      <h3>Exemples détaillés</h3>
+      <div class="example">
+        <strong>Harmonie parfaite contre évidence.</strong>
+        Tendresse 1 + Tendresse 2 + Tendresse 3 bat Passion 9 + Confiance 9 + Admiration 9.
+        L'harmonie est la preuve de rang 1, même si son total n'est que de 6.
+      </div>
+      <div class="example">
+        <strong>Deux évidences.</strong>
+        Intensité 8 de Tendresse, Confiance et Passion, total 24, bat trois intensités 6, total 18.
+      </div>
+      <div class="example">
+        <strong>Un même élan contre progression.</strong>
+        Complicité 2 + Complicité 5 + Complicité 9, total 16, bat Tendresse 7 +
+        Admiration 8 + Promesse 9, qui forme seulement une progression de total 24.
+      </div>
+      <div class="example">
+        <strong>Émotions libres.</strong>
+        Tendresse 9 + Passion 7 + Confiance 1 donne 17 et bat Admiration 8 +
+        Complicité 5 + Promesse 2, qui donne 15, si aucune autre catégorie ne se forme.
+      </div>
+      <div class="example">
+        <strong>Égalité parfaite.</strong>
+        Si les deux preuves ont la même catégorie et le même total, le rendez-vous revient à celui
+        qui a complété ses trois émotions en premier.
+      </div>
+
+      <h3>Quand sceller un rendez-vous ?</h3>
+      <p>
+        Vous pouvez sceller un rendez-vous dès que B. y a trois émotions et que V. ne peut plus
+        former une preuve plus forte. Pour une preuve encore incomplète, le jeu examine toutes
+        les émotions encore possibles pour V.
+      </p>
+      <ul>
+        <li>Si une seule émotion peut encore vous dépasser, le rendez-vous n'est pas prouvé.</li>
+        <li>Si aucune combinaison possible n'est strictement meilleure, le moment peut être scellé.</li>
+        <li>Lorsqu'un total et une catégorie sont identiques, le premier à avoir complété ses émotions gagne.</li>
+      </ul>
+
+      <h3>Conseil pédagogique</h3>
+      <p>
+        Ne regardez pas uniquement l'intensité totale. Construire une harmonie forte est souvent prioritaire.
+        Surveillez aussi les rendez-vous voisins : un souvenir plus modeste, placé au bon endroit,
+        peut compléter trois chapitres consécutifs.
+      </p>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
