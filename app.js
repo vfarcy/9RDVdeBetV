@@ -167,7 +167,7 @@ function startNewGame() {
     lastSimCount: 0
   };
 
-  setStatus("À vous, B. : choisissez une émotion, puis un rendez-vous à conquérir.");
+  setStatus("À vous, B. : choisissez une émotion pour écrire le prochain souvenir.");
   render();
 }
 
@@ -250,7 +250,7 @@ function claimByPlayer(stoneIdx) {
   const w = checkWinner(game.stones);
   if (w) {
     game.winner = w;
-    setStatus("💕 B. gagne le duel contre V. !");
+    setStatus("💕 B. a écrit le dernier chapitre de cette histoire !");
     render();
     showEndDialog(w);
     return;
@@ -362,7 +362,7 @@ function handleAiMessage(e) {
     }
 
     game.turn = 'player';
-    setStatus("À vous de jouer, B. Préparez votre prochaine attaque.");
+    setStatus("À vous, B. : choisissez l'émotion qui écrira la suite.");
     render();
   }
 }
@@ -371,7 +371,7 @@ function handleAiError() {
   if (!game || game.winner) return;
   game.winner = 'draw';
   game.awaitingEndTurn = false;
-  setStatus("L'IA qui contrôle V. a rencontré une erreur. Commencez un nouveau duel.");
+  setStatus("V. n'a pas pu vous répondre. Vous pouvez commencer une nouvelle histoire.");
   render();
   showEndDialog('draw');
 }
@@ -392,8 +392,8 @@ function checkAndHandleEnd() {
   if (w) {
     game.winner = w;
     setStatus(w === 'player'
-      ? "💕 B. remporte le duel de cinq rendez-vous !"
-      : "💌 V. et son IA remportent le duel !");
+      ? "💕 B. a écrit le dernier chapitre de cette histoire."
+      : "💌 V. a écrit le dernier chapitre de cette histoire.");
     render();
     showEndDialog(w);
     return true;
@@ -412,7 +412,7 @@ function finalizeGame() {
   }
   if (!checkAndHandleEnd()) {
     game.winner = 'draw';
-    setStatus("Match nul : ni B. ni V. n’a réussi à gagner cinq rendez-vous ou trois rendez-vous consécutifs.");
+    setStatus("Les rendez-vous sont terminés, mais aucun récit n'a réuni cinq souvenirs ou trois voisins. Les deux histoires restent ouvertes.");
     render();
     showEndDialog('draw');
   }
@@ -422,11 +422,11 @@ function victoryReason(side) {
   const owners = game.stones.map(stone => stone.owner);
   for (let i = 0; i <= owners.length - 3; i++) {
     if (owners[i] === side && owners[i + 1] === side && owners[i + 2] === side) {
-      return `${side === 'player' ? 'B.' : 'V.'} gagne grâce à trois rendez-vous consécutifs (${i + 1} à ${i + 3}).`;
+      return `${side === 'player' ? 'B.' : 'V.'} conclut son histoire avec trois souvenirs voisins (${i + 1} à ${i + 3}).`;
     }
   }
   const count = owners.filter(owner => owner === side).length;
-  return `${side === 'player' ? 'B.' : 'V.'} gagne en ayant scellé ${count} rendez-vous.`;
+  return `${side === 'player' ? 'B.' : 'V.'} conclut son histoire après avoir scellé ${count} rendez-vous.`;
 }
 
 function showEndDialog(result) {
@@ -441,20 +441,20 @@ function showEndDialog(result) {
 
   if (result === 'player') {
     document.getElementById('result-symbol').textContent = '💕';
-    document.getElementById('result-title').textContent = 'B. remporte le duel !';
-    document.getElementById('result-subtitle').textContent = 'Votre stratégie a conquis le cœur du tableau.';
+    document.getElementById('result-title').textContent = 'B. a écrit le dernier chapitre';
+    document.getElementById('result-subtitle').textContent = 'Vos émotions ont composé un récit inoubliable.';
     document.getElementById('result-reason').textContent = victoryReason('player');
   } else if (result === 'ai') {
     document.getElementById('result-symbol').textContent = '💌';
-    document.getElementById('result-title').textContent = 'V. remporte le duel';
-    document.getElementById('result-subtitle').textContent = 'L’IA a trouvé la meilleure histoire cette fois.';
+    document.getElementById('result-title').textContent = 'V. a écrit le dernier chapitre';
+    document.getElementById('result-subtitle').textContent = 'V. a composé un récit particulièrement marquant.';
     document.getElementById('result-reason').textContent = victoryReason('ai');
   } else {
     document.getElementById('result-symbol').textContent = '🤝';
-    document.getElementById('result-title').textContent = 'Le duel reste ouvert';
-    document.getElementById('result-subtitle').textContent = 'Aucun camp n’a atteint une condition de victoire.';
+    document.getElementById('result-title').textContent = 'Deux histoires encore ouvertes';
+    document.getElementById('result-subtitle').textContent = 'Aucun récit n’a encore trouvé son dénouement.';
     document.getElementById('result-reason').textContent =
-      'Vous avez scellé ' + playerScore + ' rendez-vous, contre ' + aiScore + ' pour V.';
+      'B. a scellé ' + playerScore + ' rendez-vous ; V., ' + aiScore + '.';
   }
 
   if (!dialog.open) dialog.showModal();

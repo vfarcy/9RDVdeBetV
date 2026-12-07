@@ -423,7 +423,7 @@
       <div class="monogram" aria-hidden="true">B&amp;V</div>
       <div>
         <h1>Les neuf rendez-vous <span class="subtitle">de B. &amp; V.</span></h1>
-        <div class="duel-label"><strong>Vous : B.</strong><span>contre</span><strong>V. — adversaire IA</strong></div>
+        <div class="duel-label"><strong>Vous : B.</strong><span>en dialogue avec</span><strong>V. — l'IA</strong></div>
         <div class="stats" id="deck-info">Livre de souvenirs : 42 cartes | Réflexion de V. : -</div>
       </div>
     </div>
@@ -436,7 +436,7 @@
           <option value="1800">Passionné (1,8 s)</option>
         </select>
       </label>
-      <button id="btn-new">Nouveau duel</button>
+      <button id="btn-new">Nouvelle histoire</button>
     </div>
   </header>
 
@@ -448,7 +448,7 @@
 
   <div id="player-area">
     <div id="hand"></div>
-    <div class="stats">Choisissez une émotion pour B., puis le rendez-vous à conquérir. Un rendez-vous peut être scellé avant ou après votre carte.</div>
+    <div class="stats">Choisissez une émotion pour B., puis le rendez-vous où la déposer. Vous pouvez sceller un souvenir avant ou après votre carte.</div>
   </div>
 
   <dialog id="rules-dialog" aria-labelledby="rules-title">
@@ -459,30 +459,31 @@
     <div class="rules-body">
       <h3>À lire en 30 secondes</h3>
       <p>
-        Vous incarnez <strong>B.</strong> dans un duel contre <strong>V.</strong>,
-        contrôlé par une intelligence artificielle. Ce n'est <strong>pas un jeu coopératif</strong> :
-        B. et V. s'affrontent pour gagner les rendez-vous avec leurs preuves de trois émotions.
+        Neuf rendez-vous, neuf pages d'une histoire qui s'écrit à deux voix.
+        Vous êtes <strong>B.</strong> ; <strong>V.</strong>, incarné par l'intelligence artificielle,
+        vous répond. À chaque tour, une émotion rejoint l'un de ces instants. Trois cartes composent
+        une preuve d'affection ; assez forte, elle fait du rendez-vous un souvenir à garder.
       </p>
       <div class="quick-rules">
         <div class="quick-rule">
           <span class="step">1</span>
           <strong>Choisissez</strong><br>
-          une émotion dans la main.
+          l'émotion qui vous ressemble.
         </div>
         <div class="quick-rule">
           <span class="step">2</span>
-          <strong>Posez</strong><br>
-          cette carte sur un rendez-vous.
+          <strong>Déposez</strong><br>
+          cette émotion sur un rendez-vous.
         </div>
         <div class="quick-rule">
           <span class="step">3</span>
           <strong>Scellez</strong><br>
-          votre rendez-vous dès qu'il est imbatable.
+          le souvenir dès que votre preuve est assez forte.
         </div>
       </div>
       <div class="rule-note">
-        <strong>B. ou V. gagne immédiatement avec :</strong> 5 rendez-vous au total
-        <strong>ou</strong> 3 rendez-vous côte à côte.
+        <strong>Un récit peut s'achever lorsque l'un des deux côtés a scellé :</strong>
+        5 rendez-vous au total <strong>ou</strong> 3 rendez-vous voisins.
       </div>
 
       <h3>Votre premier coup, en exemple</h3>
@@ -500,7 +501,7 @@
       <p>
         Cliquez d'abord sur <strong>Tendresse 4</strong>, puis sur
         <strong>Premier regard</strong>. La carte se place de votre côté.
-        Le jeu pioche automatiquement une carte à sa place, puis V. joue.
+        Une nouvelle carte rejoint votre main, puis V. ajoute sa nuance au récit.
       </p>
 
       <h3>Avant de jouer : ce qui se trouve sur le plateau</h3>
@@ -525,13 +526,13 @@
 
       <h3>Comment former une preuve d'affection</h3>
       <p>
-        Quand B. possède trois cartes sur un rendez-vous, elle forme une preuve.
-        V. construit également une preuve de trois cartes. On compare toujours d'abord
-        le <strong>rang de la formation</strong>, puis seulement son <strong>total</strong>.
+        Avec trois cartes sur un rendez-vous, B. compose une preuve d'affection ; V. compose la sienne.
+        Pour savoir à qui le souvenir sera associé, on compare d'abord
+        le <strong>rang de la formation</strong>, puis son <strong>total</strong>.
       </p>
       <table class="rules-table">
         <thead>
-          <tr><th>Rang</th><th>Nom dans ce duel</th><th>Équivalent classique</th><th>Comment la reconnaître</th></tr>
+          <tr><th>Rang</th><th>Nom poétique</th><th>Équivalent classique</th><th>Comment la reconnaître</th></tr>
         </thead>
         <tbody>
           <tr><td>1</td><td>Harmonie parfaite</td><td>Suite couleur</td><td>Trois chiffres consécutifs de la même famille : Confiance 2-3-4.</td></tr>
@@ -542,46 +543,46 @@
         </tbody>
       </table>
       <div class="rule-note">
-        Une harmonie parfaite, même avec un petit total, bat toutes les évidences.
-        À rang identique, la formation au total le plus élevé gagne.
+        Une harmonie parfaite garde tout son éclat, même avec un petit total : sa forme compte davantage.
+        À rang identique, le total le plus élevé compose le souvenir le plus intense.
       </div>
 
       <h3>Comparaisons expliquées</h3>
       <div class="example">
-        <strong>Harmonie parfaite contre évidence.</strong>
-        Tendresse 1 + Tendresse 2 + Tendresse 3 bat Passion 9 + Confiance 9 + Admiration 9.
-        Le rang 1 bat le rang 2 : ici, 6 peut donc battre 27.
+        <strong>Harmonie parfaite et évidence.</strong>
+        Tendresse 1 + Tendresse 2 + Tendresse 3 a plus d'éclat que Passion 9 + Confiance 9 + Admiration 9.
+        La forme compte avant le total : ici, 6 peut créer un souvenir plus fort que 27.
       </div>
       <div class="example">
         <strong>Deux formations du même rang.</strong>
-        Une évidence 8-8-8, total 24, bat une évidence 6-6-6, total 18.
-        On compare alors les sommes.
+        Une évidence 8-8-8, total 24, laisse un souvenir plus intense qu'une évidence 6-6-6, total 18.
+        À rang égal, on compare les sommes.
       </div>
       <div class="example">
-        <strong>Un même élan contre progression.</strong>
-        Complicité 2 + Complicité 5 + Complicité 9, total 16, bat Tendresse 7 +
-        Admiration 8 + Promesse 9, qui forme seulement une progression de total 24.
+        <strong>Un même élan et une progression.</strong>
+        Complicité 2 + Complicité 5 + Complicité 9 forme un même élan de total 16.
+        Il est mieux classé que Tendresse 7 + Admiration 8 + Promesse 9, une progression de total 24.
       </div>
       <div class="example">
         <strong>Égalité parfaite.</strong>
-        Si les deux preuves ont la même catégorie et le même total, le rendez-vous revient à celui
-        qui a complété ses trois émotions en premier.
+        Si les deux preuves ont le même rang et le même total, le souvenir revient à la personne
+        qui a complété sa combinaison en premier.
       </div>
 
       <h3>Poser une carte et sceller sont deux actions différentes</h3>
       <ol>
         <li><strong>Poser</strong> ajoute une seule émotion sur votre côté d'un rendez-vous.</li>
-        <li><strong>Sceller</strong> attribue le rendez-vous à un camp ; ce n'est possible qu'avec trois émotions de votre côté.</li>
+        <li><strong>Sceller</strong> associe durablement le souvenir à votre histoire ; il faut trois émotions de votre côté.</li>
       </ol>
       <p>
-        Vous pouvez sceller un rendez-vous dès que B. y a trois émotions et que V. ne peut plus
-        former une preuve plus forte. Pour une preuve encore incomplète, le jeu examine toutes
-        les émotions encore possibles pour V.
+        Vous pouvez sceller un rendez-vous dès que B. y a trois émotions et qu'aucune combinaison
+        restante ne permet à V. de composer une preuve plus forte. Le jeu examine les émotions
+        encore possibles pour V.
       </p>
       <ul>
-        <li>Si une seule émotion peut encore vous dépasser, le rendez-vous n'est pas prouvé.</li>
-        <li>Si aucune combinaison possible n'est strictement meilleure, le moment peut être scellé.</li>
-        <li>Lorsqu'un total et une catégorie sont identiques, le premier à avoir complété ses émotions gagne.</li>
+        <li>Si V. peut encore compléter une preuve plus forte, attendez avant de sceller ce souvenir.</li>
+        <li>Si aucune combinaison possible n'est meilleure, le moment peut être scellé.</li>
+        <li>À rang et total identiques, la première combinaison achevée est retenue.</li>
       </ul>
 
       <h3>Ordre complet d'un tour</h3>
@@ -591,21 +592,22 @@
         <li>Une nouvelle carte arrive automatiquement depuis la pioche si possible.</li>
         <li>Si un bouton apparaît, choisissez vos rendez-vous à sceller.</li>
         <li>Cliquez sur <strong>À V. de répondre</strong>, si ce bouton est proposé.</li>
-        <li>V. joue, scelle ses preuves certaines, puis le tour revient à B.</li>
+        <li>V. ajoute une émotion et scelle les souvenirs déjà assurés ; le tour revient ensuite à B.</li>
       </ol>
 
       <h3>Comment une partie se termine</h3>
       <p>
-        Le duel se termine immédiatement dès que B. ou V. obtient cinq rendez-vous ou trois rendez-vous
-        consécutifs. Si aucun adversaire ne peut plus poser de carte, les rendez-vous encore prouvables
-        sont scellés automatiquement. S'il n'y a toujours pas de vainqueur, la partie est nulle.
+        L'histoire s'achève dès que B. ou V. a scellé cinq rendez-vous, ou trois rendez-vous voisins :
+        assez de souvenirs pour écrire un dernier chapitre. Quand plus aucun côté ne peut poser de carte,
+        les rendez-vous encore certains sont scellés automatiquement. Si aucun récit n'atteint ces jalons,
+        la partie se termine sur une égalité.
       </p>
 
       <h3>Conseil pour débuter</h3>
       <p>
-        Cherchez d'abord une série forte, plutôt que trois gros chiffres sans rapport.
-        Gardez aussi un œil sur les rendez-vous voisins : gagner trois chapitres côte à côte
-        donne parfois la victoire plus vite que de courir après cinq rendez-vous.
+        Cherchez d'abord une harmonie entre vos émotions, plutôt que trois grands chiffres sans lien.
+        Les rendez-vous voisins peuvent aussi composer une jolie conclusion : sceller trois chapitres côte à côte
+        suffit parfois à refermer l'histoire.
       </p>
     </div>
   </dialog>
@@ -613,8 +615,8 @@
   <dialog id="result-dialog" aria-labelledby="result-title">
     <div class="result-hero" id="result-hero">
       <span class="result-symbol" id="result-symbol" aria-hidden="true">💕</span>
-      <h2 id="result-title">Victoire de B.</h2>
-      <p class="result-subtitle" id="result-subtitle">Le duel est terminé.</p>
+      <h2 id="result-title">B. a écrit le dernier chapitre</h2>
+      <p class="result-subtitle" id="result-subtitle">Votre histoire a trouvé son dénouement.</p>
     </div>
     <div class="result-body">
       <div class="result-score">

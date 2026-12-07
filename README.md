@@ -2,7 +2,7 @@
 
 Adaptation romantique et entièrement locale du moteur de **Schotten Totten**.
 
-Vous incarnez **B.** et affrontez **V.**, contrôlé par une intelligence artificielle qui tourne dans votre navigateur. Le jeu n'est pas coopératif : chaque camp tente de conquérir au moins cinq rendez-vous ou trois rendez-vous consécutifs.
+Vous incarnez **B.** ; **V.**, interprété par une intelligence artificielle dans votre navigateur, vous répond. Les neuf rendez-vous sont les chapitres d'une histoire à deux voix, où chacun dépose ses émotions et compose sa version des souvenirs.
 
 ## Jouer en ligne
 
@@ -12,29 +12,29 @@ La version publiée est disponible ici :
 
 Le site est hébergé par GitHub Pages. Chaque push sur `main` déclenche la publication automatique de la racine du dépôt.
 
-Il s'agit d'un jeu **solo contre une IA**, pas d'un jeu multijoueur en ligne : aucune partie ni donnée de jeu n'est transmise à un serveur.
+Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA, et non d'un jeu multijoueur en ligne : aucune partie ni donnée de jeu n'est transmise à un serveur.
 
 ## Fonctionnalités
 
-- Duel entre B., contrôlé par le joueur, et V., contrôlé par l'IA.
+- Histoire romantique à deux voix : B. et V. composent chacun leur version des neuf rendez-vous.
 - Plateau responsive de neuf rendez-vous nommés.
 - 54 cartes réparties en six émotions, chacune disponible de 1 à 9.
 - Main de six cartes avec pioche automatique lorsque des cartes restent.
 - Revendication et scellement mathématique des rendez-vous.
-- Victoire par cinq rendez-vous ou trois rendez-vous consécutifs.
+- Dénouement lorsque cinq rendez-vous ou trois rendez-vous consécutifs sont scellés.
 - Trois temps de réflexion pour l'IA : 400 ms, 900 ms ou 1,8 s.
 - Web Worker pour garder l'interface réactive pendant les simulations.
-- Règles intégrées avec résumé rapide, tutoriel du premier coup, comparaisons et glossaire.
+- Règles intégrées avec résumé rapide, exemple du premier coup, classement et comparaisons des preuves.
 - Écran de résultat avec score B./V., explication de la victoire, revanche et consultation du plateau final.
-- Pied de page indiquant le numéro de build ainsi que les dates de génération et de déploiement.
+- Pied de page indiquant le numéro de build et les horodatages enregistrés dans `build-info.js`.
 
 ## Règles essentielles
 
 1. B. sélectionne une émotion dans sa main.
 2. Il place cette carte du côté inférieur d'un rendez-vous qui accepte encore une de ses cartes.
 3. Une nouvelle carte est automatiquement piochée si possible.
-4. Dès que B. possède trois cartes sur un rendez-vous, il peut le sceller si V. ne peut plus former une preuve plus forte.
-5. V. répond avec une carte choisie par l'IA.
+4. Dès que B. possède trois cartes sur un rendez-vous, il peut en sceller le souvenir si V. ne peut plus former une preuve plus forte.
+5. V. ajoute à son tour une émotion choisie par l'IA.
 
 Chaque rendez-vous accepte au maximum trois cartes de B. et trois cartes de V. Une fois scellé, il ne peut plus recevoir de carte.
 
@@ -48,7 +48,7 @@ De la plus forte à la plus faible :
 4. **Progression** — trois intensités consécutives.
 5. **Émotions libres** — addition des trois intensités.
 
-À rang identique, la somme des intensités départage les preuves. En cas d'égalité parfaite, le camp ayant complété sa preuve de trois cartes en premier remporte le rendez-vous.
+À rang identique, la somme des intensités départage les preuves. En cas d'égalité parfaite, le souvenir est associé au côté ayant complété sa preuve de trois cartes en premier.
 
 ## Intelligence artificielle
 
@@ -63,12 +63,12 @@ Elle crée des répartitions possibles des cartes inconnues, effectue des simula
 
 ## Installation et lancement local
 
-Aucune dépendance ni installation de paquet n'est nécessaire.
+Le jeu ne dépend d'aucun paquet npm. Python 3 est nécessaire pour lancer un serveur local.
 
 Comme le projet utilise des modules ES et un Web Worker, lancez-le depuis un serveur HTTP plutôt que directement avec une URL `file:` :
 
 ```powershell
-py -m http.server 8000
+python -m http.server 8000
 ```
 
 Puis ouvrez :
@@ -88,13 +88,13 @@ node generate-build-info.mjs
 Le script :
 
 - incrémente le numéro de build dans `build-info.js` ;
-- met à jour les dates de génération et de déploiement ;
+- initialise `generatedAt` et `deployedAt` à l'heure d'exécution du script. Comme il est lancé avant le push, `deployedAt` ne représente pas l'heure réelle de publication par GitHub Pages ;
 - ajoute le numéro de version aux URLs de `build-info.js` et `app.js` pour éviter les caches anciens.
 
-Puis committez et poussez :
+Puis ajoutez les fichiers modifiés, committez et poussez :
 
 ```powershell
-git add .
+git add README.md index.html app.js
 git commit -m "Description de la mise à jour"
 git push origin main
 ```
@@ -115,7 +115,7 @@ GitHub Pages publie automatiquement la nouvelle version depuis `main`.
 ```
 
 - `index.html` : interface, styles, règles et écran final.
-- `app.js` : état de partie, arbitrage, interface et fin de duel.
+- `app.js` : état de partie, arbitrage, interface et dénouement.
 - `ai.worker.js` : déterminisation, simulation et choix des coups de V.
 - `build-info.js` : numéro et horodatages du build publié.
 - `generate-build-info.mjs` : préparation automatique d'une publication.
@@ -127,12 +127,15 @@ GitHub Pages publie automatiquement la nouvelle version depuis `main`.
 - JavaScript natif avec modules ES
 - Web Workers
 - API HTML `<dialog>`
+- Node.js pour la génération des informations de build
+- Python 3 pour le serveur local
 - GitHub Pages
-- Tests manuels automatisés par navigateur
+
+Aucune suite de tests automatisée n'est configurée dans le dépôt.
 
 ## Portée actuelle
 
-Le projet implémente une partie solo complète contre l'IA. Il ne propose pas :
+Le projet permet de parcourir les neuf rendez-vous en solo, avec V. animé par l'IA. Il ne propose pas :
 
 - de multijoueur réseau ;
 - de sauvegarde distante ;
