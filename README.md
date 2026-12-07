@@ -44,7 +44,7 @@ Avant chaque commit de publication, exécutez :
 node generate-build-info.mjs
 ```
 
-Cette commande incrémente automatiquement le numéro de build et met à jour les dates de génération et de déploiement affichées dans le pied de page.
+Cette commande incrémente automatiquement le numéro de build, met à jour les dates de génération et de déploiement affichées dans le pied de page, puis versionne les fichiers JavaScript pour éviter les anciens caches du navigateur.
 
 ## Comment jouer
 
