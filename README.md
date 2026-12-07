@@ -8,7 +8,7 @@ La version publiée est disponible sur :
 
 **https://vfarcy.github.io/9RDVdeBetV/**
 
-Chaque mise à jour poussée sur la branche `main` est automatiquement déployée par GitHub Actions.
+Chaque mise à jour poussée sur la branche `main` est automatiquement publiée par GitHub Pages.
 
 ## Fonctionnalités
 
