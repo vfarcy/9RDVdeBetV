@@ -329,6 +329,44 @@
       text-align: center;
     }
     .site-footer strong { color: var(--burgundy); }
+    #result-dialog {
+      width: min(470px, calc(100% - 32px));
+      text-align: center;
+      overflow: hidden;
+    }
+    .result-hero {
+      padding: 30px 24px 24px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(255,255,255,.55), transparent 50%),
+        linear-gradient(145deg, #fff3ed, #f7dfe6);
+      border-bottom: 1px solid #e8cbd3;
+    }
+    .result-hero.ai-win { background: linear-gradient(145deg, #fff8e6, #f1dfb7); }
+    .result-hero.draw { background: linear-gradient(145deg, #f7f2f4, #e9e1e5); }
+    .result-symbol { display: block; margin-bottom: 8px; font-size: 3rem; }
+    .result-hero h2 {
+      margin: 0;
+      color: var(--burgundy-dark);
+      font-size: 2.1rem;
+    }
+    .result-subtitle { margin: 7px 0 0; color: var(--muted); }
+    .result-body { padding: 20px 24px 24px; }
+    .result-score {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .result-score-card {
+      padding: 12px 6px;
+      border: 1px solid #ead4da;
+      border-radius: 10px;
+      background: #fffaf8;
+    }
+    .result-score-card strong { display: block; color: var(--burgundy); font-size: 1.7rem; }
+    .result-reason { min-height: 2.8em; color: var(--ink); }
+    .result-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     select {
       padding: 7px 10px;
       border: 1px solid #e3bdc8;
@@ -560,6 +598,26 @@
     </div>
   </dialog>
 
+  <dialog id="result-dialog" aria-labelledby="result-title">
+    <div class="result-hero" id="result-hero">
+      <span class="result-symbol" id="result-symbol" aria-hidden="true">💕</span>
+      <h2 id="result-title">Victoire de B.</h2>
+      <p class="result-subtitle" id="result-subtitle">Le duel est terminé.</p>
+    </div>
+    <div class="result-body">
+      <div class="result-score">
+        <div class="result-score-card">B.<strong id="result-player-score">0</strong></div>
+        <div>Rendez-vous scellés</div>
+        <div class="result-score-card">V.<strong id="result-ai-score">0</strong></div>
+      </div>
+      <p class="result-reason" id="result-reason"></p>
+      <div class="result-actions">
+        <button id="btn-rematch" type="button">Revanche</button>
+        <button class="secondary-button" id="btn-review-board" type="button">Revoir le plateau</button>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="site-footer" id="build-footer">
     <strong id="build-number">Build —</strong>
     <span aria-hidden="true"> · </span>
@@ -568,7 +626,7 @@
     Déployé le <time id="build-deployed">—</time>
   </footer>
 
-  <script src="build-info.js?v=10"></script>
-  <script type="module" src="app.js?v=10"></script>
+  <script src="build-info.js?v=11"></script>
+  <script type="module" src="app.js?v=11"></script>
 </body>
 </html>

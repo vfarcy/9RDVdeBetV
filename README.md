@@ -1,30 +1,71 @@
 # B. & V. — Les neuf rendez-vous
 
-Adaptation romantique du moteur de **Schotten Totten**. Le joueur contrôle B. et affronte V., contrôlé par une intelligence artificielle utilisant des simulations Monte-Carlo. Ce duel n'est pas coopératif : les deux camps cherchent à remporter neuf rendez-vous.
+Adaptation romantique et entièrement locale du moteur de **Schotten Totten**.
+
+Vous incarnez **B.** et affrontez **V.**, contrôlé par une intelligence artificielle qui tourne dans votre navigateur. Le jeu n'est pas coopératif : chaque camp tente de conquérir au moins cinq rendez-vous ou trois rendez-vous consécutifs.
 
 ## Jouer en ligne
 
-La version publiée est disponible sur :
+La version publiée est disponible ici :
 
 **https://vfarcy.github.io/9RDVdeBetV/**
 
-Chaque mise à jour poussée sur la branche `main` est automatiquement publiée par GitHub Pages.
+Le site est hébergé par GitHub Pages. Chaque push sur `main` déclenche la publication automatique de la racine du dépôt.
+
+Il s'agit d'un jeu **solo contre une IA**, pas d'un jeu multijoueur en ligne : aucune partie ni donnée de jeu n'est transmise à un serveur.
 
 ## Fonctionnalités
 
-- Plateau de 9 rendez-vous avec gestion des preuves d'affection et des moments scellés.
-- Main de 6 cartes et pioche de 54 cartes réparties en 6 couleurs de 1 à 9.
-- IA exécutée dans un Web Worker afin de ne pas bloquer l'interface.
-- Trois rythmes de réflexion pour V.
-- Rendez-vous scellés avant ou après la pose d'une émotion.
-- Détection de victoire par 5 rendez-vous scellés ou 3 rendez-vous consécutifs.
-- Fiche de règles romantique avec exemples pédagogiques.
+- Duel entre B., contrôlé par le joueur, et V., contrôlé par l'IA.
+- Plateau responsive de neuf rendez-vous nommés.
+- 54 cartes réparties en six émotions, chacune disponible de 1 à 9.
+- Main de six cartes avec pioche automatique lorsque des cartes restent.
+- Revendication et scellement mathématique des rendez-vous.
+- Victoire par cinq rendez-vous ou trois rendez-vous consécutifs.
+- Trois temps de réflexion pour l'IA : 400 ms, 900 ms ou 1,8 s.
+- Web Worker pour garder l'interface réactive pendant les simulations.
+- Règles intégrées avec résumé rapide, tutoriel du premier coup, comparaisons et glossaire.
+- Écran de résultat avec score B./V., explication de la victoire, revanche et consultation du plateau final.
+- Pied de page indiquant le numéro de build ainsi que les dates de génération et de déploiement.
 
-## Lancer le projet
+## Règles essentielles
 
-Le projet ne nécessite aucune installation ni dépendance.
+1. B. sélectionne une émotion dans sa main.
+2. Il place cette carte du côté inférieur d'un rendez-vous qui accepte encore une de ses cartes.
+3. Une nouvelle carte est automatiquement piochée si possible.
+4. Dès que B. possède trois cartes sur un rendez-vous, il peut le sceller si V. ne peut plus former une preuve plus forte.
+5. V. répond avec une carte choisie par l'IA.
 
-Cependant, les modules JavaScript et les Web Workers doivent être servis via HTTP. Depuis le dossier du projet, lancez par exemple :
+Chaque rendez-vous accepte au maximum trois cartes de B. et trois cartes de V. Une fois scellé, il ne peut plus recevoir de carte.
+
+### Classement des preuves
+
+De la plus forte à la plus faible :
+
+1. **Harmonie parfaite** — suite de trois intensités consécutives dans la même émotion.
+2. **Évidence** — trois intensités identiques.
+3. **Un même élan** — trois cartes de la même émotion.
+4. **Progression** — trois intensités consécutives.
+5. **Émotions libres** — addition des trois intensités.
+
+À rang identique, la somme des intensités départage les preuves. En cas d'égalité parfaite, le camp ayant complété sa preuve de trois cartes en premier remporte le rendez-vous.
+
+## Intelligence artificielle
+
+L'IA ne reçoit pas la main de B. Elle connaît uniquement :
+
+- sa propre main ;
+- les cartes visibles sur le plateau ;
+- le nombre de cartes restant dans la pioche ;
+- la taille de la main adverse.
+
+Elle crée des répartitions possibles des cartes inconnues, effectue des simulations Monte-Carlo et évalue les coups selon les formations, les rendez-vous déjà scellés, les victoires possibles et les menaces adverses. Le calcul est exécuté dans `ai.worker.js`.
+
+## Installation et lancement local
+
+Aucune dépendance ni installation de paquet n'est nécessaire.
+
+Comme le projet utilise des modules ES et un Web Worker, lancez-le depuis un serveur HTTP plutôt que directement avec une URL `file:` :
 
 ```powershell
 py -m http.server 8000
@@ -36,89 +77,65 @@ Puis ouvrez :
 http://localhost:8000
 ```
 
-## Numéroter une publication
+## Publication et version de build
 
-Avant chaque commit de publication, exécutez :
+Avant chaque publication, exécutez :
 
 ```powershell
 node generate-build-info.mjs
 ```
 
-Cette commande incrémente automatiquement le numéro de build, met à jour les dates de génération et de déploiement affichées dans le pied de page, puis versionne les fichiers JavaScript pour éviter les anciens caches du navigateur.
+Le script :
 
-## Comment jouer
+- incrémente le numéro de build dans `build-info.js` ;
+- met à jour les dates de génération et de déploiement ;
+- ajoute le numéro de version aux URLs de `build-info.js` et `app.js` pour éviter les caches anciens.
 
-1. Sélectionnez une émotion dans la main de B.
-2. Cliquez sur un rendez-vous libre contenant moins de 3 émotions de B.
-3. Piochez automatiquement une nouvelle émotion si le livre n'est pas vide.
-4. Scellez un rendez-vous lorsque la preuve de B. ne peut plus être dépassée.
-5. Laissez V. répondre.
+Puis committez et poussez :
 
-Le bouton **Règles du jeu** explique :
+```powershell
+git add .
+git commit -m "Description de la mise à jour"
+git push origin main
+```
 
-- les conditions pour gagner le duel ;
-- le déroulement d'un tour ;
-- le classement des formations ;
-- la comparaison des formations ;
-- les règles de revendication ;
-- des exemples complets et commentés.
-
-## Preuves d'affection
-
-De la plus forte à la plus faible :
-
-1. **Harmonie parfaite** : trois intensités consécutives de la même émotion.
-2. **Évidence** : trois intensités identiques.
-3. **Un même élan** : trois cartes de la même émotion.
-4. **Progression** : trois intensités consécutives.
-5. **Émotions libres** : les autres combinaisons.
-
-À catégorie identique, la somme des trois valeurs départage les joueurs. En cas d'égalité parfaite, le joueur ayant complété sa formation le premier l'emporte.
+GitHub Pages publie automatiquement la nouvelle version depuis `main`.
 
 ## Structure du projet
 
 ```text
 .
-├── index.html    # Interface, styles et règles intégrées
-├── app.js        # État de la partie, arbitre, rendu et interactions
-├── ai.worker.js  # Évaluation, simulations Monte-Carlo et choix des coups
-└── README.md     # Documentation du projet
+├── .nojekyll
+├── README.md
+├── index.html
+├── app.js
+├── ai.worker.js
+├── build-info.js
+└── generate-build-info.mjs
 ```
 
-## Fonctionnement de l'IA
-
-L'IA ne connaît que :
-
-- sa propre main ;
-- les cartes posées sur le plateau ;
-- la taille connue de la main adverse ;
-- le nombre de cartes restantes dans la pioche.
-
-Elle construit des répartitions possibles des cartes inconnues, simule plusieurs suites de coups et choisit le meilleur coup selon une heuristique tenant compte :
-
-- des formations déjà construites ou possibles ;
-- des rendez-vous déjà scellés ;
-- des menaces de victoire de V. ou de B. sur trois rendez-vous consécutifs ;
-- des priorités défensives ;
-- du potentiel des cartes à venir.
-
-Le calcul est isolé dans `ai.worker.js` afin que l'interface reste réactive.
+- `index.html` : interface, styles, règles et écran final.
+- `app.js` : état de partie, arbitrage, interface et fin de duel.
+- `ai.worker.js` : déterminisation, simulation et choix des coups de V.
+- `build-info.js` : numéro et horodatages du build publié.
+- `generate-build-info.mjs` : préparation automatique d'une publication.
+- `.nojekyll` : désactive le traitement Jekyll sur GitHub Pages.
 
 ## Technologies
 
-- HTML5
-- CSS
-- JavaScript moderne
-- Modules ES
+- HTML5 et CSS responsive
+- JavaScript natif avec modules ES
 - Web Workers
-- API `<dialog>`
+- API HTML `<dialog>`
+- GitHub Pages
+- Tests manuels automatisés par navigateur
 
-## Limites actuelles
+## Portée actuelle
 
-Ce projet est un prototype destiné au jeu de base entre un joueur humain et l'IA. Il n'implique actuellement :
+Le projet implémente une partie solo complète contre l'IA. Il ne propose pas :
 
-- ni partie en ligne ;
-- ni sauvegarde des parties ;
-- ni variantes tactiques ;
-- ni interaction sur smartphone optimisée ;
-- ni suite de tests automatisés.
+- de multijoueur réseau ;
+- de sauvegarde distante ;
+- de compte utilisateur ;
+- de variantes supplémentaires ;
+- de backend ou de base de données.

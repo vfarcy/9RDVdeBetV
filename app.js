@@ -136,6 +136,8 @@ let game = null;
 function startNewGame() {
   gameId++;
   if (aiWorker) aiWorker.terminate();
+  const resultDialog = document.getElementById('result-dialog');
+  if (resultDialog.open) resultDialog.close();
 
   aiWorker = new Worker('ai.worker.js', { type: 'module' });
   aiWorker.onmessage = handleAiMessage;
@@ -247,6 +249,9 @@ function claimByPlayer(stoneIdx) {
   if (w) {
     game.winner = w;
     setStatus("💕 B. gagne le duel contre V. !");
+    render();
+    showEndDialog(w);
+    return;
   }
   render();
 }
@@ -366,6 +371,7 @@ function handleAiError() {
   game.awaitingEndTurn = false;
   setStatus("L'IA qui contrôle V. a rencontré une erreur. Commencez un nouveau duel.");
   render();
+  showEndDialog('draw');
 }
 
 function continueAiTurn() {
@@ -387,6 +393,7 @@ function checkAndHandleEnd() {
       ? "💕 B. remporte le duel de cinq rendez-vous !"
       : "💌 V. et son IA remportent le duel !");
     render();
+    showEndDialog(w);
     return true;
   }
   return false;
@@ -405,7 +412,50 @@ function finalizeGame() {
     game.winner = 'draw';
     setStatus("Match nul : ni B. ni V. n’a réussi à gagner cinq rendez-vous ou trois rendez-vous consécutifs.");
     render();
+    showEndDialog('draw');
   }
+}
+
+function victoryReason(side) {
+  const owners = game.stones.map(stone => stone.owner);
+  for (let i = 0; i <= owners.length - 3; i++) {
+    if (owners[i] === side && owners[i + 1] === side && owners[i + 2] === side) {
+      return `${side === 'player' ? 'B.' : 'V.'} gagne grâce à trois rendez-vous consécutifs (${i + 1} à ${i + 3}).`;
+    }
+  }
+  const count = owners.filter(owner => owner === side).length;
+  return `${side === 'player' ? 'B.' : 'V.'} gagne en ayant scellé ${count} rendez-vous.`;
+}
+
+function showEndDialog(result) {
+  const dialog = document.getElementById('result-dialog');
+  const hero = document.getElementById('result-hero');
+  const playerScore = game.stones.filter(stone => stone.owner === 'player').length;
+  const aiScore = game.stones.filter(stone => stone.owner === 'ai').length;
+
+  hero.className = `result-hero ${result === 'ai' ? 'ai-win' : result === 'draw' ? 'draw' : ''}`;
+  document.getElementById('result-player-score').textContent = playerScore;
+  document.getElementById('result-ai-score').textContent = aiScore;
+
+  if (result === 'player') {
+    document.getElementById('result-symbol').textContent = '💕';
+    document.getElementById('result-title').textContent = 'B. remporte le duel !';
+    document.getElementById('result-subtitle').textContent = 'Votre stratégie a conquis le cœur du tableau.';
+    document.getElementById('result-reason').textContent = victoryReason('player');
+  } else if (result === 'ai') {
+    document.getElementById('result-symbol').textContent = '💌';
+    document.getElementById('result-title').textContent = 'V. remporte le duel';
+    document.getElementById('result-subtitle').textContent = 'L’IA a trouvé la meilleure histoire cette fois.';
+    document.getElementById('result-reason').textContent = victoryReason('ai');
+  } else {
+    document.getElementById('result-symbol').textContent = '🤝';
+    document.getElementById('result-title').textContent = 'Le duel reste ouvert';
+    document.getElementById('result-subtitle').textContent = 'Aucun camp n’a atteint une condition de victoire.';
+    document.getElementById('result-reason').textContent =
+      'Vous avez scellé ' + playerScore + ' rendez-vous, contre ' + aiScore + ' pour V.';
+  }
+
+  if (!dialog.open) dialog.showModal();
 }
 
 function renderBuildInfo() {
@@ -428,6 +478,9 @@ function renderBuildInfo() {
 
 document.getElementById('btn-new').onclick = startNewGame;
 document.getElementById('btn-finish-turn').onclick = continueAfterPlayerMove;
+document.getElementById('btn-rematch').onclick = startNewGame;
+document.getElementById('btn-review-board').onclick = () =>
+  document.getElementById('result-dialog').close();
 const rulesDialog = document.getElementById('rules-dialog');
 document.getElementById('btn-rules').onclick = () => rulesDialog.showModal();
 document.getElementById('btn-close-rules').onclick = () => rulesDialog.close();
