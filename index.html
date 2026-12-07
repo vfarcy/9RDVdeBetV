@@ -69,6 +69,16 @@
     }
     h1 { margin: 0; color: var(--burgundy-dark); font-size: clamp(1.45rem, 3vw, 2rem); line-height: .95; }
     .subtitle { color: var(--rose-gold); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; font-style: italic; }
+    .duel-label {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .72rem;
+    }
+    .duel-label strong:first-child { color: var(--burgundy); }
+    .duel-label strong:last-child { color: #a36d19; }
     .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
     .secondary-button {
       background: #fffaf7;
@@ -363,6 +373,7 @@
       <div class="monogram" aria-hidden="true">B&amp;V</div>
       <div>
         <h1>Les neuf rendez-vous <span class="subtitle">de B. &amp; V.</span></h1>
+        <div class="duel-label"><strong>Vous : B.</strong><span>contre</span><strong>V. — adversaire IA</strong></div>
         <div class="stats" id="deck-info">Livre de souvenirs : 42 cartes | Réflexion de V. : -</div>
       </div>
     </div>
@@ -375,7 +386,7 @@
           <option value="1800">Passionné (1,8 s)</option>
         </select>
       </label>
-      <button id="btn-new">Nouvelle histoire</button>
+      <button id="btn-new">Nouveau duel</button>
     </div>
   </header>
 
@@ -387,7 +398,7 @@
 
   <div id="player-area">
     <div id="hand"></div>
-    <div class="stats">Choisissez une émotion pour B., puis le rendez-vous qui l'accueillera. Une histoire peut être scellée avant ou après votre carte.</div>
+    <div class="stats">Choisissez une émotion pour B., puis le rendez-vous à conquérir. Un rendez-vous peut être scellé avant ou après votre carte.</div>
   </div>
 
   <dialog id="rules-dialog" aria-labelledby="rules-title">
@@ -398,8 +409,9 @@
     <div class="rules-body">
       <h3>À lire en 30 secondes</h3>
       <p>
-        Vous jouez <strong>B.</strong>, face à <strong>V.</strong>. Votre objectif est de remporter
-        des rendez-vous avec de meilleures séries de trois émotions.
+        Vous incarnez <strong>B.</strong> dans un duel contre <strong>V.</strong>,
+        contrôlé par une intelligence artificielle. Ce n'est <strong>pas un jeu coopératif</strong> :
+        B. et V. s'affrontent pour gagner les rendez-vous avec leurs preuves de trois émotions.
       </p>
       <div class="quick-rules">
         <div class="quick-rule">
@@ -419,7 +431,7 @@
         </div>
       </div>
       <div class="rule-note">
-        <strong>Vous gagnez immédiatement avec :</strong> 5 rendez-vous au total
+        <strong>B. ou V. gagne immédiatement avec :</strong> 5 rendez-vous au total
         <strong>ou</strong> 3 rendez-vous côte à côte.
       </div>
 
@@ -443,8 +455,9 @@
 
       <h3>Avant de jouer : ce qui se trouve sur le plateau</h3>
       <ul>
+        <li><strong>Vous jouez B.</strong> ; l'ordinateur joue V.</li>
         <li>Il y a <strong>9 rendez-vous</strong>, numérotés de gauche à droite.</li>
-        <li>B. joue en bas de chaque rendez-vous ; V. joue en haut.</li>
+        <li>Les cartes en <strong>bas</strong> appartiennent à B. ; celles en <strong>haut</strong> appartiennent à V.</li>
         <li>Chaque côté peut y poser au maximum <strong>3 cartes</strong>.</li>
         <li>La main contient toujours 6 cartes tant que la pioche le permet.</li>
         <li>Une fois un rendez-vous scellé, plus aucune carte ne peut y être posée.</li>
@@ -468,7 +481,7 @@
       </p>
       <table class="rules-table">
         <thead>
-          <tr><th>Rang</th><th>Nom dans cette histoire</th><th>Équivalent classique</th><th>Comment la reconnaître</th></tr>
+          <tr><th>Rang</th><th>Nom dans ce duel</th><th>Équivalent classique</th><th>Comment la reconnaître</th></tr>
         </thead>
         <tbody>
           <tr><td>1</td><td>Harmonie parfaite</td><td>Suite couleur</td><td>Trois chiffres consécutifs de la même famille : Confiance 2-3-4.</td></tr>
@@ -533,16 +546,16 @@
 
       <h3>Comment une partie se termine</h3>
       <p>
-        Le jeu se termine immédiatement dès qu'un camp obtient cinq rendez-vous ou trois rendez-vous
-        consécutifs. Si aucun camp ne peut plus poser de carte, les rendez-vous encore prouvables
-        sont scellés automatiquement. S'il n'y a toujours pas de vainqueur, l'histoire reste ouverte.
+        Le duel se termine immédiatement dès que B. ou V. obtient cinq rendez-vous ou trois rendez-vous
+        consécutifs. Si aucun adversaire ne peut plus poser de carte, les rendez-vous encore prouvables
+        sont scellés automatiquement. S'il n'y a toujours pas de vainqueur, la partie est nulle.
       </p>
 
       <h3>Conseil pour débuter</h3>
       <p>
         Cherchez d'abord une série forte, plutôt que trois gros chiffres sans rapport.
         Gardez aussi un œil sur les rendez-vous voisins : gagner trois chapitres côte à côte
-        termine parfois l'histoire plus vite que de courir après cinq rendez-vous.
+        donne parfois la victoire plus vite que de courir après cinq rendez-vous.
       </p>
     </div>
   </dialog>
@@ -555,7 +568,7 @@
     Déployé le <time id="build-deployed">—</time>
   </footer>
 
-  <script src="build-info.js?v=9"></script>
-  <script type="module" src="app.js?v=9"></script>
+  <script src="build-info.js?v=10"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>

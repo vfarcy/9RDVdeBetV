@@ -1,6 +1,6 @@
 # B. & V. — Les neuf rendez-vous
 
-Adaptation romantique du moteur de **Schotten Totten**. B. et V. composent une histoire d'amour autour de neuf rendez-vous, tandis qu'une intelligence artificielle contrôle V. et utilise des simulations Monte-Carlo.
+Adaptation romantique du moteur de **Schotten Totten**. Le joueur contrôle B. et affronte V., contrôlé par une intelligence artificielle utilisant des simulations Monte-Carlo. Ce duel n'est pas coopératif : les deux camps cherchent à remporter neuf rendez-vous.
 
 ## Jouer en ligne
 
@@ -56,7 +56,7 @@ Cette commande incrémente automatiquement le numéro de build, met à jour les 
 
 Le bouton **Règles du jeu** explique :
 
-- les conditions pour achever l'histoire ;
+- les conditions pour gagner le duel ;
 - le déroulement d'un tour ;
 - le classement des formations ;
 - la comparaison des formations ;
@@ -98,7 +98,7 @@ Elle construit des répartitions possibles des cartes inconnues, simule plusieur
 
 - des formations déjà construites ou possibles ;
 - des rendez-vous déjà scellés ;
-- des menaces de victoire sur trois rendez-vous consécutifs ;
+- des menaces de victoire de V. ou de B. sur trois rendez-vous consécutifs ;
 - des priorités défensives ;
 - du potentiel des cartes à venir.
 

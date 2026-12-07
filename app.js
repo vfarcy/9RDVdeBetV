@@ -165,7 +165,7 @@ function startNewGame() {
     lastSimCount: 0
   };
 
-  setStatus("À B. d’écrire : choisissez une émotion, puis un rendez-vous.");
+  setStatus("À vous, B. : choisissez une émotion, puis un rendez-vous à conquérir.");
   render();
 }
 
@@ -246,7 +246,7 @@ function claimByPlayer(stoneIdx) {
   const w = checkWinner(game.stones);
   if (w) {
     game.winner = w;
-    setStatus("💕 B. a remporté l’histoire de B. & V. !");
+    setStatus("💕 B. gagne le duel contre V. !");
   }
   render();
 }
@@ -272,7 +272,7 @@ function playPlayerCard(stoneIdx) {
     !s.owner && canClaimStone(game.stones, idx, 'player', game.playerHand)
   )) {
     game.awaitingEndTurn = true;
-    setStatus("Un rendez-vous peut être scellé, puis V. pourra répondre.");
+    setStatus("Un rendez-vous peut être scellé, puis V. répondra avec son IA.");
     render();
     return;
   }
@@ -288,7 +288,7 @@ function continueAfterPlayerMove() {
   if (!canSidePlay('ai')) {
     if (canSidePlay('player')) {
       game.turn = 'player';
-      setStatus("V. s’efface… C’est encore à B. d’écrire.");
+      setStatus("V. ne peut pas jouer : c'est encore votre tour, B.");
       render();
     } else {
       finalizeGame();
@@ -355,7 +355,7 @@ function handleAiMessage(e) {
     }
 
     game.turn = 'player';
-    setStatus("À B. de poursuivre le récit.");
+    setStatus("À vous de jouer, B. Préparez votre prochaine attaque.");
     render();
   }
 }
@@ -364,7 +364,7 @@ function handleAiError() {
   if (!game || game.winner) return;
   game.winner = 'draw';
   game.awaitingEndTurn = false;
-  setStatus("V. a perdu le fil de l’histoire. Commencez un nouveau récit.");
+  setStatus("L'IA qui contrôle V. a rencontré une erreur. Commencez un nouveau duel.");
   render();
 }
 
@@ -384,8 +384,8 @@ function checkAndHandleEnd() {
   if (w) {
     game.winner = w;
     setStatus(w === 'player'
-      ? "💕 B. a composé une histoire inoubliable avec V. !"
-      : "💌 V. a trouvé le plus beau fil de l’histoire.");
+      ? "💕 B. remporte le duel de cinq rendez-vous !"
+      : "💌 V. et son IA remportent le duel !");
     render();
     return true;
   }
@@ -403,7 +403,7 @@ function finalizeGame() {
   }
   if (!checkAndHandleEnd()) {
     game.winner = 'draw';
-    setStatus("Cette histoire reste ouverte : ni B. ni V. n’a pu sceller cinq moments ou trois chapitres consécutifs.");
+    setStatus("Match nul : ni B. ni V. n’a réussi à gagner cinq rendez-vous ou trois rendez-vous consécutifs.");
     render();
   }
 }

@@ -1,5 +1,5 @@
 window.BUILD_INFO = Object.freeze({
-  "build": 9,
-  "generatedAt": "2026-12-07T19:43:35.383Z",
-  "deployedAt": "2026-12-07T19:43:35.383Z"
+  "build": 10,
+  "generatedAt": "2026-12-07T19:49:39.589Z",
+  "deployedAt": "2026-12-07T19:49:39.589Z"
 });
