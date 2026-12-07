@@ -2,6 +2,14 @@
 
 Adaptation romantique du moteur de **Schotten Totten**. B. et V. composent une histoire d'amour autour de neuf rendez-vous, tandis qu'une intelligence artificielle contrôle V. et utilise des simulations Monte-Carlo.
 
+## Jouer en ligne
+
+La version publiée est disponible sur :
+
+**https://vfarcy.github.io/9RDVdeBetV/**
+
+Chaque mise à jour poussée sur la branche `main` est automatiquement déployée par GitHub Actions.
+
 ## Fonctionnalités
 
 - Plateau de 9 rendez-vous avec gestion des preuves d'affection et des moments scellés.
