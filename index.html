@@ -308,6 +308,17 @@
       box-shadow: 0 15px 26px -12px rgba(73,17,38,.55);
     }
     .stats { font-size: .8rem; color: var(--muted); }
+    .site-footer {
+      width: 100%;
+      max-width: 1180px;
+      margin-top: 22px;
+      padding: 12px 4px 4px;
+      color: var(--muted);
+      border-top: 1px solid #ead8dd;
+      font-size: .72rem;
+      text-align: center;
+    }
+    .site-footer strong { color: var(--burgundy); }
     select {
       padding: 7px 10px;
       border: 1px solid #e3bdc8;
@@ -536,6 +547,15 @@
     </div>
   </dialog>
 
+  <footer class="site-footer" id="build-footer">
+    <strong id="build-number">Build —</strong>
+    <span aria-hidden="true"> · </span>
+    Généré le <time id="build-generated">—</time>
+    <span aria-hidden="true"> · </span>
+    Déployé le <time id="build-deployed">—</time>
+  </footer>
+
+  <script src="build-info.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

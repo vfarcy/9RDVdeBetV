@@ -36,6 +36,16 @@ Puis ouvrez :
 http://localhost:8000
 ```
 
+## Numéroter une publication
+
+Avant chaque commit de publication, exécutez :
+
+```powershell
+node generate-build-info.mjs
+```
+
+Cette commande incrémente automatiquement le numéro de build et met à jour les dates de génération et de déploiement affichées dans le pied de page.
+
 ## Comment jouer
 
 1. Sélectionnez une émotion dans la main de B.

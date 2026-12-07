@@ -408,6 +408,24 @@ function finalizeGame() {
   }
 }
 
+function renderBuildInfo() {
+  const info = window.BUILD_INFO;
+  if (!info) return;
+
+  const formatter = new Intl.DateTimeFormat('fr-FR', {
+    dateStyle: 'short',
+    timeStyle: 'medium'
+  });
+
+  const generatedAt = new Date(info.generatedAt);
+  const deployedAt = new Date(info.deployedAt);
+  document.getElementById('build-number').textContent = `Build #${info.build}`;
+  document.getElementById('build-generated').textContent = formatter.format(generatedAt);
+  document.getElementById('build-generated').dateTime = info.generatedAt;
+  document.getElementById('build-deployed').textContent = formatter.format(deployedAt);
+  document.getElementById('build-deployed').dateTime = info.deployedAt;
+}
+
 document.getElementById('btn-new').onclick = startNewGame;
 document.getElementById('btn-finish-turn').onclick = continueAfterPlayerMove;
 const rulesDialog = document.getElementById('rules-dialog');
@@ -416,5 +434,6 @@ document.getElementById('btn-close-rules').onclick = () => rulesDialog.close();
 rulesDialog.addEventListener('click', (event) => {
   if (event.target === rulesDialog) rulesDialog.close();
 });
+renderBuildInfo();
 startNewGame();
 
