@@ -198,6 +198,7 @@ function render() {
 
     div.innerHTML = `
       <div class="slot ai-slot">
+        <span class="slot-label">V. · en haut</span>
         ${stone.ai.map(renderCard).join('')}
       </div>
       <div class="stone-center">
@@ -207,6 +208,7 @@ function render() {
         ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce moment</button>` : ''}
       </div>
       <div class="slot player-slot">
+        <span class="slot-label">B. · en bas</span>
         ${stone.player.map(renderCard).join('')}
       </div>
     `;
