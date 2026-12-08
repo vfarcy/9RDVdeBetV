@@ -194,18 +194,19 @@
       border-radius: 10px;
       background: linear-gradient(135deg, #fff8f5, #faeaf0);
     }
-    .first-move-card, .first-move-place {
+    .first-move-fragment, .first-move-place {
       padding: 12px 10px;
       border-radius: 8px;
       text-align: center;
       background: white;
     }
-    .first-move-card strong {
+    .first-move-fragment strong {
       display: block;
-      color: #fff;
+      color: var(--burgundy);
       padding: 8px;
       border-radius: 6px;
-      background: #c85f7d;
+      border: 1px dashed #d9aab6;
+      background: #fff9f6;
     }
     .first-move-arrow { color: var(--rose-gold); font-size: 1.5rem; }
     .rule-note {
@@ -298,19 +299,37 @@
     }
     .stone-center strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.02rem; }
     .rendezvous-name { display: block; min-height: 2.2em; margin-top: 2px; color: var(--muted); font-size: .7rem; }
-    .card {
-      height: 30px;
-      border-radius: 5px;
+    .letter-fragment {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: #fff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 6px;
+      border: 1px solid #e8d6ca;
+      border-left: 3px solid var(--fragment-color);
+      border-radius: 3px 7px 7px 3px;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 17px, rgba(164, 125, 103, .08) 18px 19px),
+        #fffdf8;
+      color: var(--ink);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
       user-select: none;
-      border: 1px solid rgba(255,255,255,.62);
-      box-shadow: 0 4px 8px -6px rgba(73,17,38,.7);
+      box-shadow: 0 3px 7px -6px rgba(73,17,38,.7);
+    }
+    .fragment-mark { color: var(--fragment-color); font-size: .9rem; line-height: 1; }
+    .fragment-family { color: var(--fragment-color); font-size: .75rem; }
+    .fragment-intensity {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      margin-left: auto;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      color: var(--fragment-color);
+      font-family: 'Inter', sans-serif;
+      font-size: .65rem;
     }
     #player-area {
       margin-top: 18px;
@@ -324,21 +343,29 @@
       background: rgba(255,253,249,.88);
     }
     #hand { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    #hand .card {
-      width: 64px;
-      height: 94px;
-      font-size: 1.5rem;
-      border-radius: 8px;
+    #hand .hand-fragment {
+      width: 82px;
+      min-height: 98px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 6px;
+      border: 1px solid #e8d6ca;
+      border-left: 3px solid var(--fragment-color);
+      border-bottom: 2px dashed #d9c4b8;
+      border-radius: 4px 8px 5px 3px;
       cursor: pointer;
-      border: 3px solid rgba(255,255,255,0.15);
       transition: transform 0.15s, border-color 0.15s;
-      box-shadow: 0 12px 22px -16px rgba(73,17,38,.8);
+      box-shadow: 0 9px 15px -13px rgba(73,17,38,.8);
+      text-align: center;
     }
-    #hand .card:hover { transform: translateY(-4px); }
-    #hand .card.selected {
-      border-color: #fff4c7;
+    #hand .hand-fragment .fragment-family { font-size: .78rem; }
+    #hand .hand-fragment .fragment-intensity { width: 24px; height: 24px; font-size: .8rem; }
+    #hand .hand-fragment:hover { transform: translateY(-4px) rotate(-1deg); }
+    #hand .hand-fragment.selected {
+      border-color: #d6aa59;
       transform: translateY(-10px);
-      box-shadow: 0 15px 26px -12px rgba(73,17,38,.55);
+      box-shadow: 0 15px 26px -12px rgba(73,17,38,.35);
     }
     .stats { font-size: .8rem; color: var(--muted); }
     .site-footer {
@@ -412,7 +439,7 @@
     @media (max-width: 620px) {
       header { flex-direction: column; }
       .controls { justify-content: flex-start; max-width: none; }
-      #hand .card { width: 52px; height: 78px; }
+      #hand .hand-fragment { width: 68px; min-height: 86px; }
       #player-area { width: 100%; }
       .quick-rules { grid-template-columns: 1fr; }
       .first-move { grid-template-columns: 1fr; }
@@ -435,7 +462,7 @@
       <div>
         <h1>Les neuf rendez-vous <span class="subtitle">de B. &amp; V.</span></h1>
         <div class="duel-label"><strong>Vous : B.</strong><span>en dialogue avec</span><strong>V. — l'IA</strong></div>
-        <div class="stats" id="deck-info">Livre de souvenirs : 42 cartes | Réflexion de V. : -</div>
+        <div class="stats" id="deck-info">Fragments dans la réserve : 42 | Réflexion de V. : -</div>
       </div>
     </div>
     <div class="controls">
@@ -470,7 +497,7 @@
 
   <div id="player-area">
     <div id="hand"></div>
-    <div class="stats">Choisissez une émotion, déposez-la, puis scellez vos souvenirs avant de piocher.</div>
+    <div class="stats">Choisissez un fragment de lettre, déposez-le, puis scellez vos souvenirs avant de piocher.</div>
   </div>
 
   <dialog id="rules-dialog" aria-labelledby="rules-title">
@@ -483,19 +510,19 @@
       <p>
         Neuf rendez-vous, neuf pages d'une histoire qui s'écrit à deux voix.
         Vous êtes <strong>B.</strong> ; <strong>V.</strong>, incarné par l'intelligence artificielle,
-        vous répond. À chaque tour, une émotion rejoint l'un de ces instants. Trois cartes composent
-        une preuve d'affection ; assez forte, elle fait du rendez-vous un souvenir à garder.
+        vous répond. À chaque tour, un fragment de lettre rejoint l'un de ces instants. Trois fragments
+        composent une preuve d'affection ; assez forte, elle fait du rendez-vous un souvenir à garder.
       </p>
       <div class="quick-rules">
         <div class="quick-rule">
           <span class="step">1</span>
           <strong>Choisissez</strong><br>
-          l'émotion qui vous ressemble.
+          le fragment qui exprime votre sentiment.
         </div>
         <div class="quick-rule">
           <span class="step">2</span>
           <strong>Déposez</strong><br>
-          cette émotion sur un rendez-vous.
+          ce fragment sur un rendez-vous.
         </div>
         <div class="quick-rule">
           <span class="step">3</span>
@@ -510,9 +537,9 @@
 
       <h3>Votre premier coup, en exemple</h3>
       <div class="first-move">
-        <div class="first-move-card">
-          <strong>♡ Tendresse 4</strong>
-          Une carte de votre main
+        <div class="first-move-fragment">
+          <strong>♡ Tendresse · 4</strong>
+          Un fragment de votre lettre
         </div>
         <div class="first-move-arrow" aria-hidden="true">→</div>
         <div class="first-move-place">
@@ -521,70 +548,73 @@
         </div>
       </div>
       <p>
-        Cliquez d'abord sur <strong>Tendresse 4</strong>, puis sur
-        <strong>Premier regard</strong>. La carte se place de votre côté.
+        Choisissez d'abord le fragment <strong>Tendresse 4</strong>, puis déposez-le sur
+        <strong>Premier regard</strong>. Il rejoint votre version du souvenir.
         Si un souvenir peut être scellé, choisissez de le faire ou non, puis terminez votre tour.
-        Une carte est ensuite piochée automatiquement si possible, puis V. ajoute sa nuance au récit.
+        Un nouveau fragment est ensuite tiré automatiquement si possible, puis V. ajoute sa nuance au récit.
       </p>
 
       <h3>Avant de jouer : ce qui se trouve sur le plateau</h3>
       <ul>
         <li><strong>Vous jouez B.</strong> ; l'ordinateur joue V.</li>
         <li>Il y a <strong>9 rendez-vous</strong>, numérotés de gauche à droite.</li>
-        <li>Les cartes en <strong>bas</strong> appartiennent à B. ; celles en <strong>haut</strong> appartiennent à V.</li>
-        <li>Chaque côté peut y poser au maximum <strong>3 cartes</strong>.</li>
-        <li>Après la pioche, la main retrouve 6 cartes tant que la pioche le permet.</li>
-        <li>Une fois un rendez-vous scellé, plus aucune carte ne peut y être posée.</li>
+        <li>Les fragments en <strong>bas</strong> appartiennent à B. ; ceux en <strong>haut</strong> appartiennent à V.</li>
+        <li>Chaque côté peut y déposer au maximum <strong>3 fragments</strong>.</li>
+        <li>Après la pioche, la main retrouve 6 fragments tant que la réserve le permet.</li>
+        <li>Une fois un rendez-vous scellé, plus aucun fragment ne peut y être déposé.</li>
       </ul>
 
       <h3>Les six familles d'émotions</h3>
       <p>
         Tendresse, confiance, complicité, admiration, passion et promesse correspondent
-        aux six couleurs du jeu. Chaque famille contient une seule carte de chaque intensité,
+        aux six familles de fragments. Chaque famille contient un seul fragment de chaque intensité,
         de <strong>1 à 9</strong>.
       </p>
       <p class="term">
-        Conseil : le symbole et la couleur indiquent la famille ; le chiffre indique l'intensité.
+        Conseil : le symbole et la teinte indiquent l'émotion ; le chiffre indique l'intensité du sentiment.
       </p>
 
       <h3>Comment former une preuve d'affection</h3>
       <p>
-        Avec trois cartes sur un rendez-vous, B. compose une preuve d'affection ; V. compose la sienne.
+        Avec trois fragments sur un rendez-vous, B. compose une preuve d'affection ; V. compose la sienne.
         Pour savoir à qui le souvenir sera associé, on compare d'abord
         le <strong>rang de la formation</strong>, puis son <strong>total</strong>.
       </p>
       <table class="rules-table">
         <thead>
-          <tr><th>Rang</th><th>Nom poétique</th><th>Équivalent classique</th><th>Comment la reconnaître</th></tr>
+          <tr><th>Rang</th><th>Preuve d'affection</th><th>Formation</th><th>Comment la reconnaître</th></tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td>Harmonie parfaite</td><td>Suite couleur</td><td>Trois chiffres consécutifs de la même famille : Confiance 2-3-4.</td></tr>
-          <tr><td>2</td><td>Évidence</td><td>Brelan</td><td>Même chiffre sur les trois cartes : 8-8-8.</td></tr>
-          <tr><td>3</td><td>Un même élan</td><td>Couleur</td><td>Trois cartes de la même famille, sans suite : Tendresse 2-5-9.</td></tr>
-          <tr><td>4</td><td>Progression</td><td>Suite</td><td>Trois chiffres consécutifs : 3-4-5, peu importe les familles.</td></tr>
-          <tr><td>5</td><td>Émotions libres</td><td>Somme</td><td>Aucune formation ci-dessus ; on additionne les trois chiffres.</td></tr>
+          <tr><td>1</td><td>Déclaration en harmonie</td><td>Même émotion, intensités consécutives</td><td>Trois fragments d'une même famille qui montent ensemble : Confiance 2-3-4.</td></tr>
+          <tr><td>2</td><td>Trois cœurs à l'unisson</td><td>Intensités identiques</td><td>Trois émotions différentes exprimées avec la même intensité : 8-8-8.</td></tr>
+          <tr><td>3</td><td>Un même sentiment</td><td>Même émotion</td><td>Trois fragments de la même famille, sans intensités consécutives : Tendresse 2-5-9.</td></tr>
+          <tr><td>4</td><td>Élan grandissant</td><td>Intensités consécutives</td><td>Trois intensités qui se suivent, quelle que soit l'émotion : 3-4-5.</td></tr>
+          <tr><td>5</td><td>Paroles sincères</td><td>Total des intensités</td><td>Sans formation particulière, on additionne les trois intensités.</td></tr>
         </tbody>
       </table>
       <div class="rule-note">
-        Une harmonie parfaite garde tout son éclat, même avec un petit total : sa forme compte davantage.
-        À rang identique, le total le plus élevé compose le souvenir le plus intense.
+        Une déclaration en harmonie garde toute sa force, même avec un petit total : la qualité du lien
+        compte d'abord. À rang identique, le total le plus élevé exprime le sentiment le plus intense.
       </div>
 
       <h3>Comparaisons expliquées</h3>
       <div class="example">
-        <strong>Harmonie parfaite et évidence.</strong>
-        Tendresse 1 + Tendresse 2 + Tendresse 3 a plus d'éclat que Passion 9 + Confiance 9 + Admiration 9.
-        La forme compte avant le total : ici, 6 peut créer un souvenir plus fort que 27.
+        <strong>Déclaration en harmonie et cœurs à l'unisson.</strong>
+        Tendresse 1 + Tendresse 2 + Tendresse 3 compose une déclaration en harmonie, plus forte que
+        Passion 9 + Confiance 9 + Admiration 9 à l'unisson. La forme compte avant le total : ici, 6
+        peut exprimer un lien plus fort que 27.
       </div>
       <div class="example">
-        <strong>Deux formations du même rang.</strong>
-        Une évidence 8-8-8, total 24, laisse un souvenir plus intense qu'une évidence 6-6-6, total 18.
+        <strong>Deux preuves à l'unisson.</strong>
+        Trois fragments d'intensité 8, total 24, laissent un souvenir plus intense que trois fragments
+        d'intensité 6, total 18.
         À rang égal, on compare les sommes.
       </div>
       <div class="example">
-        <strong>Un même élan et une progression.</strong>
-        Complicité 2 + Complicité 5 + Complicité 9 forme un même élan de total 16.
-        Il est mieux classé que Tendresse 7 + Admiration 8 + Promesse 9, une progression de total 24.
+        <strong>Un même sentiment et un élan grandissant.</strong>
+        Complicité 2 + Complicité 5 + Complicité 9 exprime un même sentiment, total 16.
+        Cette preuve est mieux classée que Tendresse 7 + Admiration 8 + Promesse 9, un élan grandissant
+        de total 24.
       </div>
       <div class="example">
         <strong>Égalité parfaite.</strong>
@@ -592,15 +622,15 @@
         qui a complété sa combinaison en premier.
       </div>
 
-      <h3>Poser une carte et sceller sont deux actions différentes</h3>
+      <h3>Déposer un fragment et sceller sont deux actions différentes</h3>
       <ol>
-        <li><strong>Poser</strong> ajoute une seule émotion sur votre côté d'un rendez-vous.</li>
-        <li><strong>Sceller</strong> associe durablement le souvenir à votre histoire ; il faut trois émotions de votre côté.</li>
+        <li><strong>Déposer</strong> ajoute un fragment de lettre sur votre côté d'un rendez-vous.</li>
+        <li><strong>Sceller</strong> associe durablement le souvenir à votre histoire ; il faut trois fragments de votre côté.</li>
       </ol>
       <p>
-        Vous pouvez sceller un rendez-vous dès que B. y a trois émotions et qu'aucune combinaison
-        restante ne permet à V. de composer une preuve plus forte. Seules les cartes déjà posées
-        sur le plateau comptent pour cette preuve : les cartes en main ne sont pas prises en compte.
+        Vous pouvez sceller un rendez-vous dès que B. y a trois fragments et qu'aucune combinaison
+        restante ne permet à V. de composer une preuve plus forte. Seuls les fragments déjà déposés
+        sur le plateau comptent pour cette preuve : ceux gardés en main ne sont pas pris en compte.
       </p>
       <ul>
         <li>Si V. peut encore compléter une preuve plus forte, attendez avant de sceller ce souvenir.</li>
@@ -610,27 +640,27 @@
 
       <h3>Ordre complet d'un tour</h3>
       <ol>
-        <li>Sélectionnez puis posez exactement une émotion.</li>
+        <li>Sélectionnez puis déposez exactement un fragment de lettre.</li>
         <li>Si des souvenirs peuvent être scellés, choisissez lesquels sceller, puis cliquez sur <strong>Terminer mon tour</strong>.</li>
-        <li>Une nouvelle carte arrive automatiquement depuis la pioche si possible.</li>
-        <li>V. pose une émotion, scelle les souvenirs assurés, puis pioche ; le tour revient ensuite à B.</li>
+        <li>Un nouveau fragment arrive automatiquement depuis la réserve si possible.</li>
+        <li>V. ajoute un fragment à sa lettre, scelle les souvenirs assurés, puis pioche ; le tour revient ensuite à B.</li>
       </ol>
 
       <h3>Comment une partie se termine</h3>
       <p>
         L'histoire s'achève dès que B. ou V. a scellé cinq rendez-vous, ou trois rendez-vous voisins :
-        assez de souvenirs pour écrire un dernier chapitre. Si un côté ne peut pas poser de carte,
+        assez de souvenirs pour écrire un dernier chapitre. Si un côté ne peut pas déposer de fragment,
         il passe son tour. Quand aucun côté ne peut jouer et qu'aucun récit n'atteint ces jalons,
         l'application termine la partie sur une égalité.
       </p>
 
       <h3>Conseil pour débuter</h3>
       <p>
-        Cherchez d'abord une harmonie entre vos émotions, plutôt que trois grands chiffres sans lien.
+        Cherchez d'abord une harmonie entre vos fragments, plutôt que trois intensités élevées sans lien.
         Les rendez-vous voisins peuvent aussi composer une jolie conclusion : sceller trois chapitres côte à côte
         suffit parfois à refermer l'histoire.
       </p>
-      <p>Le bouton <strong>Conseil</strong> propose une émotion et un rendez-vous sans jouer à votre place
+      <p>Le bouton <strong>Conseil</strong> propose un fragment et un rendez-vous sans jouer à votre place
         ni connaître la main de V. : il ne garantit pas la victoire.</p>
       <h3>Choisir le niveau de V.</h3>
       <ul>
@@ -672,7 +702,7 @@
     Déployé le <time id="build-deployed">—</time>
   </footer>
 
-  <script src="build-info.js?v=14"></script>
-  <script type="module" src="app.js?v=14"></script>
+  <script src="build-info.js?v=15"></script>
+  <script type="module" src="app.js?v=15"></script>
 </body>
 </html>

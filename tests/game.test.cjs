@@ -63,7 +63,7 @@ function createApp() {
       get hintWorker() { return hintWorker; },
       get gameId() { return gameId; },
       getElement: id => document.getElementById(id),
-      startNewGame, evaluateCombo, canClaimStone, checkWinner,
+      startNewGame, evaluateCombo, canClaimStone, checkWinner, render, renderLetterFragment,
       playPlayerCard, claimByPlayer, finishPlayerTurn, handleAiMessage, requestHint
     };
   `, context);
@@ -102,6 +102,22 @@ function referenceScore(cards) {
     flush ? 2 : straight ? 1 : 0;
   return rank * 100 + values.reduce((sum, value) => sum + value, 0);
 }
+
+test('letter fragments render their emotion, intensity, and accessible description', () => {
+  const api = createApp();
+  const fragment = api.renderLetterFragment(0);
+  assert.match(fragment, /class="letter-fragment"/);
+  assert.match(fragment, /style="--fragment-color:#c85f7d"/);
+  assert.match(fragment, /Tendresse/);
+  assert.match(fragment, /class="fragment-intensity">1<\/strong>/);
+  assert.match(fragment, /aria-label="Fragment de lettre : Tendresse, intensité 1"/);
+
+  api.game.stones[0].player = [0];
+  api.game.playerHand = [1];
+  api.render();
+  assert.match(api.getElement('board').children[0].innerHTML, /class="letter-fragment"/);
+  assert.match(api.getElement('hand').children[0].className, /letter-fragment hand-fragment/);
+});
 
 test('all distinct three-card combinations agree with the reference and the worker', () => {
   const { evaluateCombo } = createApp();

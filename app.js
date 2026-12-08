@@ -181,7 +181,7 @@ function startNewGame() {
     lastSimCount: 0
   };
 
-  setStatus("À vous, B. : choisissez une émotion pour écrire le prochain souvenir.");
+  setStatus("À vous, B. : choisissez un fragment de lettre pour écrire le prochain souvenir.");
   render();
 }
 
@@ -189,15 +189,21 @@ function setStatus(msg) {
   document.getElementById('status').textContent = msg;
 }
 
-function renderCard(id) {
+function renderFragmentContent(id) {
   const col = COLORS[cardColor(id)];
   const val = cardValue(id);
-  return `<div class="card" title="${col.name} ${val}" aria-label="${col.name}, intensité ${val}" style="background:${col.hex}"><span>${col.symbol} ${val}</span></div>`;
+  return `<span class="fragment-mark" aria-hidden="true">${col.symbol}</span><span class="fragment-family">${col.name}</span><strong class="fragment-intensity">${val}</strong>`;
+}
+
+function renderLetterFragment(id) {
+  const col = COLORS[cardColor(id)];
+  const val = cardValue(id);
+  return `<div class="letter-fragment" title="${col.name} ${val}" aria-label="Fragment de lettre : ${col.name}, intensité ${val}" style="--fragment-color:${col.hex}">${renderFragmentContent(id)}</div>`;
 }
 
 function render() {
   document.getElementById('deck-info').textContent =
-    `Livre de souvenirs : ${game.deck.length} cartes | Réflexion de V. : ${game.lastSimCount.toLocaleString()} hypothèses`;
+    `Fragments dans la réserve : ${game.deck.length} | Réflexion de V. : ${game.lastSimCount.toLocaleString()} hypothèses`;
 
   const boardEl = document.getElementById('board');
   boardEl.innerHTML = '';
@@ -214,19 +220,19 @@ function render() {
     div.innerHTML = `
       <div class="slot ai-slot">
         <span class="slot-label">V. · en haut</span>
-        ${stone.ai.map(renderCard).join('')}
+        ${stone.ai.map(renderLetterFragment).join('')}
       </div>
       <div class="stone-center">
         <strong>Rendez-vous ${idx + 1}</strong>
         <span class="rendezvous-name">${RENDEZVOUS[idx]}</span>
         ${stone.owner ? (stone.owner === 'player' ? '💕 B.' : '💌 V.') : '♡ À écrire'}
         ${suggested ? '<span class="hint-label">Conseillé</span>' : ''}
-        ${isPlayable ? `<button type="button" class="play-card-btn" data-play="${idx}" aria-label="Placer la carte sélectionnée au rendez-vous ${idx + 1} : ${RENDEZVOUS[idx]}">Placer ici</button>` : ''}
-        ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce moment</button>` : ''}
+        ${isPlayable ? `<button type="button" class="play-card-btn" data-play="${idx}" aria-label="Déposer le fragment sélectionné au rendez-vous ${idx + 1} : ${RENDEZVOUS[idx]}">Déposer ici</button>` : ''}
+        ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce souvenir</button>` : ''}
       </div>
       <div class="slot player-slot">
         <span class="slot-label">B. · en bas</span>
-        ${stone.player.map(renderCard).join('')}
+        ${stone.player.map(renderLetterFragment).join('')}
       </div>
     `;
 
@@ -260,18 +266,18 @@ function render() {
     const button = document.createElement('button');
     const selected = game.selectedCardIdx === idx;
     button.type = 'button';
-    button.className = `card ${selected ? 'selected' : ''}`;
-    button.style.background = COLORS[cardColor(cardId)].hex;
-    button.textContent = `${COLORS[cardColor(cardId)].symbol} ${cardValue(cardId)}`;
+    button.className = `letter-fragment hand-fragment ${selected ? 'selected' : ''}`;
+    button.style.cssText = `--fragment-color:${COLORS[cardColor(cardId)].hex}`;
+    button.innerHTML = renderFragmentContent(cardId);
     button.title = `${COLORS[cardColor(cardId)].name} — intensité ${cardValue(cardId)}`;
-    button.setAttribute('aria-label', `${COLORS[cardColor(cardId)].name}, intensité ${cardValue(cardId)}`);
+    button.setAttribute('aria-label', `Fragment de lettre : ${COLORS[cardColor(cardId)].name}, intensité ${cardValue(cardId)}`);
     button.setAttribute('aria-pressed', String(selected));
     button.dataset.handIndex = idx;
     button.onclick = () => {
       if (game.winner || game.turn !== 'player' || game.awaitingEndTurn) return;
       if (hintWorker || game.suggestedStoneIdx !== null) {
         cancelHint();
-        setStatus("À vous, B. : choisissez une émotion pour écrire le prochain souvenir.");
+        setStatus("À vous, B. : choisissez un fragment de lettre pour écrire le prochain souvenir.");
       }
       game.selectedCardIdx = (game.selectedCardIdx === idx) ? null : idx;
       const cardSelected = game.selectedCardIdx !== null;
@@ -351,7 +357,7 @@ function continueAfterPlayerMove() {
   }
 
   game.turn = 'ai';
-  setStatus("💭 V. choisit l’émotion de sa réponse…");
+  setStatus("💭 V. choisit un fragment pour sa lettre…");
   render();
 
   const timeBudgetMs = Number(document.getElementById('ai-time').value);
@@ -394,7 +400,7 @@ function requestHint() {
     cancelHint();
     game.selectedCardIdx = cardIdx;
     game.suggestedStoneIdx = stoneIdx;
-    setStatus(`Conseil : ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx]}.`);
+    setStatus(`Conseil : fragment ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx]}.`);
     render();
   };
   worker.onerror = () => handleHintError(worker);
@@ -456,7 +462,7 @@ function handleAiMessage(e) {
     }
 
     game.turn = 'player';
-    setStatus("À vous, B. : choisissez l'émotion qui écrira la suite.");
+    setStatus("À vous, B. : choisissez un fragment de lettre pour écrire la suite.");
     render();
   }
 }
