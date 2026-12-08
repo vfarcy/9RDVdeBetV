@@ -356,6 +356,54 @@ test('a failed hint reports the error without ending the game', () => {
   assert.equal(api.getElement('btn-hint').disabled, false);
 });
 
+test('AI worker errors interrupt the game without declaring a draw', () => {
+  for (const event of ['onerror', 'onmessageerror']) {
+    const api = createApp();
+    const game = api.game;
+    game.selectedCardIdx = 0;
+    api.playPlayerCard(0);
+    const worker = api.worker;
+    const cardId = game.aiHand[0];
+    const before = JSON.stringify(game.stones);
+    worker[event]();
+    assert.equal(worker.terminated, true);
+    assert.equal(game.winner, 'interrupted');
+    assert.equal(api.getElement('result-title').textContent, 'Partie interrompue');
+    assert.match(api.getElement('result-reason').textContent, /erreur/);
+    assert.equal(api.getElement('result-dialog').open, true);
+    api.handleAiMessage({ data: {
+      type: 'MOVE', gameId: api.gameId, cardId, stoneIdx: 1, simCount: 1
+    } });
+    assert.equal(JSON.stringify(game.stones), before);
+    api.startNewGame();
+    assert.equal(api.game.winner, null);
+    assert.equal(api.getElement('result-dialog').open, false);
+  }
+});
+
+test('AI worker failure cancels a pending hint', () => {
+  const api = createApp();
+  api.requestHint();
+  const hint = api.hintWorker;
+  api.worker.onerror();
+  assert.equal(hint.terminated, true);
+  assert.equal(api.hintWorker, null);
+  assert.equal(api.getElement('btn-hint').disabled, true);
+});
+
+test('a game with no legal moves still ends in a draw', () => {
+  const api = createApp();
+  const game = state();
+  game.turn = 'ai';
+  game.aiHand = [18];
+  api.game = game;
+  api.handleAiMessage({ data: {
+    type: 'MOVE', gameId: api.gameId, cardId: 18, stoneIdx: 0, simCount: 1
+  } });
+  assert.equal(game.winner, 'draw');
+  assert.equal(api.getElement('result-title').textContent, 'Deux histoires encore ouvertes');
+});
+
 test('complete games preserve cards and terminate with legal worker moves', () => {
   const api = createApp();
   const worker = createWorker();

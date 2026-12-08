@@ -39,6 +39,8 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 
 Si un côté ne peut pas poser de carte, il passe son tour. Si aucun côté ne peut jouer et que personne n'a atteint une condition de victoire, l'application conclut à une égalité.
 
+En cas d'erreur de l'IA, la partie est interrompue sans être déclarée nulle ; une nouvelle histoire peut être lancée.
+
 Chaque rendez-vous accepte au maximum trois cartes de B. et trois cartes de V. Une fois scellé, il ne peut plus recevoir de carte.
 
 ### Classement des preuves
@@ -76,7 +78,7 @@ Le bouton **Conseil** suggère une carte de B. et un rendez-vous, sans jouer à 
 
 ## Installation et lancement local
 
-Le jeu ne dépend d'aucun paquet npm. Python 3 est nécessaire pour lancer un serveur local.
+Le jeu ne dépend d'aucun paquet npm. La commande de serveur local ci-dessous nécessite Python 3.
 
 Comme le projet utilise des modules ES et un Web Worker, lancez-le depuis un serveur HTTP plutôt que directement avec une URL `file:` :
 
@@ -156,7 +158,7 @@ Avec Node.js 18 ou plus récent :
 node --test tests\game.test.cjs
 ```
 
-Les tests vérifient notamment le classement des combinaisons, les preuves de revendication et l'ordre des actions avant la pioche.
+Les tests vérifient notamment les 24 804 combinaisons possibles, les revendications et l'ordre des tours, les niveaux et les conseils, ainsi que l'interruption en cas d'erreur de l'IA.
 
 ## Portée actuelle
 

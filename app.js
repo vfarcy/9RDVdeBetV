@@ -421,7 +421,7 @@ function handleHintError(worker) {
 }
 
 function handleAiMessage(e) {
-  if (e.data.type === 'MOVE' && e.data.gameId === gameId) {
+  if (!game.winner && e.data.type === 'MOVE' && e.data.gameId === gameId) {
     const { stoneIdx, cardId, simCount } = e.data;
     game.lastSimCount = simCount;
 
@@ -463,11 +463,13 @@ function handleAiMessage(e) {
 
 function handleAiError() {
   if (!game || game.winner) return;
-  game.winner = 'draw';
+  aiWorker.terminate();
+  cancelHint();
+  game.winner = 'interrupted';
   game.awaitingEndTurn = false;
   setStatus("V. n'a pas pu vous répondre. Vous pouvez commencer une nouvelle histoire.");
   render();
-  showEndDialog('draw');
+  showEndDialog('interrupted');
 }
 
 function continueAiTurn() {
@@ -519,7 +521,7 @@ function showEndDialog(result) {
   const playerScore = game.stones.filter(stone => stone.owner === 'player').length;
   const aiScore = game.stones.filter(stone => stone.owner === 'ai').length;
 
-  hero.className = `result-hero ${result === 'ai' ? 'ai-win' : result === 'draw' ? 'draw' : ''}`;
+  hero.className = `result-hero ${result === 'ai' ? 'ai-win' : result === 'draw' || result === 'interrupted' ? 'draw' : ''}`;
   document.getElementById('result-player-score').textContent = playerScore;
   document.getElementById('result-ai-score').textContent = aiScore;
 
@@ -533,6 +535,12 @@ function showEndDialog(result) {
     document.getElementById('result-title').textContent = 'V. a écrit le dernier chapitre';
     document.getElementById('result-subtitle').textContent = 'V. a composé un récit particulièrement marquant.';
     document.getElementById('result-reason').textContent = victoryReason('ai');
+  } else if (result === 'interrupted') {
+    document.getElementById('result-symbol').textContent = '⚠';
+    document.getElementById('result-title').textContent = 'Partie interrompue';
+    document.getElementById('result-subtitle').textContent = 'Cette partie ne peut pas se poursuivre.';
+    document.getElementById('result-reason').textContent =
+      "V. n'a pas pu répondre à cause d'une erreur. Commencez une nouvelle histoire pour réessayer.";
   } else {
     document.getElementById('result-symbol').textContent = '🤝';
     document.getElementById('result-title').textContent = 'Deux histoires encore ouvertes';
