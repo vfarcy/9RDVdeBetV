@@ -122,8 +122,10 @@ test('letter fragments render their emotion, intensity, and accessible descripti
   api.render();
   assert.match(api.getElement('board').children[0].innerHTML, /B\. ose soutenir ce regard/);
   api.game.stones[0].owner = 'ai';
+  api.game.stones[6].owner = 'player';
   api.render();
   assert.match(api.getElement('board').children[0].innerHTML, /V\. répond par un sourire qui reste/);
+  assert.match(api.getElement('board').children[6].innerHTML, /ce qu’elle gardait en silence/);
 });
 
 test('all distinct three-card combinations agree with the reference and the worker', () => {

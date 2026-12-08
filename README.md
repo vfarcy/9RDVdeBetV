@@ -35,8 +35,8 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 ## Règles essentielles
 
 1. B. sélectionne un fragment de lettre dans sa main.
-2. Il le dépose du côté inférieur d'un rendez-vous qui accepte encore un de ses fragments.
-3. Après avoir déposé son fragment et avant de piocher, B. peut sceller les rendez-vous où il a posé trois fragments et où sa preuve l'emporte. Les boutons de scellement apparaissent à ce moment-là, pas au début du tour. Si V. n'a pas encore posé les siens, le jeu teste toutes ses complétions possibles avec les fragments non visibles sur le plateau, y compris ceux en main ou dans la réserve. Si aucune ne peut battre B., le souvenir peut être scellé ; à égalité, la première preuve de trois fragments achevée l'emporte.
+2. Elle le dépose du côté inférieur d'un rendez-vous qui accepte encore un de ses fragments.
+3. Après avoir déposé son fragment et avant de piocher, B. peut sceller les rendez-vous où elle a posé trois fragments et où sa preuve l'emporte. Les boutons de scellement apparaissent à ce moment-là, pas au début du tour. Si V. n'a pas encore posé les siens, le jeu teste toutes ses complétions possibles avec les fragments non visibles sur le plateau, y compris ceux en main ou dans la réserve. Si aucune ne peut battre B., le souvenir peut être scellé ; à égalité, la première preuve de trois fragments achevée l'emporte.
 4. B. pioche automatiquement un fragment si la réserve n'est pas vide, puis V. joue selon le même ordre.
 
 Si un côté ne peut pas déposer de fragment, il passe son tour. Si aucun côté ne peut jouer et que personne n'a atteint une condition de victoire, l'application conclut à une égalité.

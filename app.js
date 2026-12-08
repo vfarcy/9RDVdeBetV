@@ -48,7 +48,7 @@ const RENDEZVOUS = [
   {
     name: 'Clair de lune',
     story: 'La lune éclaire les mots laissés en suspens.',
-    playerEnding: 'B. ose dire ce qu’il gardait en silence.',
+    playerEnding: 'B. ose dire ce qu’elle gardait en silence.',
     aiEnding: 'V. répond sans détourner le regard.'
   },
   {
