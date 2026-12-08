@@ -173,14 +173,20 @@ test('player may claim only after placing, and draws after all optional claims',
   game.selectedCardIdx = 0;
   api.game = game;
 
+  api.render();
+  assert.doesNotMatch(api.getElement('board').children[0].innerHTML, /data-claim=/);
   api.claimByPlayer(0);
   assert.equal(game.stones[0].owner, null);
   api.playPlayerCard(2);
   assert.equal(game.awaitingEndTurn, true);
+  assert.match(api.getElement('board').children[0].innerHTML, /data-claim="0"/);
+  assert.match(api.getElement('board').children[1].innerHTML, /data-claim="1"/);
   assert.deepEqual(game.playerHand, [19]);
   assert.deepEqual(game.deck, [21, 22]);
   assert.equal(api.worker.messages.length, 0);
   api.claimByPlayer(0);
+  assert.doesNotMatch(api.getElement('board').children[0].innerHTML, /data-claim=/);
+  assert.match(api.getElement('board').children[1].innerHTML, /data-claim="1"/);
   api.claimByPlayer(1);
   assert.equal(game.stones[0].owner, 'player');
   assert.equal(game.stones[1].owner, 'player');
