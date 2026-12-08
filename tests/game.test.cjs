@@ -117,6 +117,13 @@ test('letter fragments render their emotion, intensity, and accessible descripti
   api.render();
   assert.match(api.getElement('board').children[0].innerHTML, /class="letter-fragment"/);
   assert.match(api.getElement('hand').children[0].className, /letter-fragment hand-fragment/);
+  assert.match(api.getElement('board').children[0].innerHTML, /Un regard s’attarde/);
+  api.game.stones[0].owner = 'player';
+  api.render();
+  assert.match(api.getElement('board').children[0].innerHTML, /B\. ose soutenir ce regard/);
+  api.game.stones[0].owner = 'ai';
+  api.render();
+  assert.match(api.getElement('board').children[0].innerHTML, /V\. répond par un sourire qui reste/);
 });
 
 test('all distinct three-card combinations agree with the reference and the worker', () => {
@@ -216,6 +223,7 @@ test('a winning player claim ends the game before drawing', () => {
   assert.equal(game.winner, 'player');
   assert.deepEqual(game.deck, [21]);
   assert.equal(api.worker.messages.length, 0);
+  assert.match(api.getElement('result-narrative').textContent, /B\. rassemble assez de souvenirs/);
 });
 
 test('AI plays before claiming and a winning claim happens before its draw', () => {
@@ -235,6 +243,7 @@ test('AI plays before claiming and a winning claim happens before its draw', () 
   assert.equal(game.stones[0].owner, 'ai');
   assert.equal(game.winner, 'ai');
   assert.deepEqual(game.deck, [20]);
+  assert.match(api.getElement('result-narrative').textContent, /V\. rassemble assez de souvenirs/);
 });
 
 test('a player with no legal move passes without drawing', () => {
@@ -387,6 +396,7 @@ test('AI worker errors interrupt the game without declaring a draw', () => {
     assert.equal(api.getElement('result-title').textContent, 'Partie interrompue');
     assert.match(api.getElement('result-reason').textContent, /erreur/);
     assert.equal(api.getElement('result-dialog').open, true);
+    assert.match(api.getElement('result-narrative').textContent, /Le dernier mot manque encore/);
     api.handleAiMessage({ data: {
       type: 'MOVE', gameId: api.gameId, cardId, stoneIdx: 1, simCount: 1
     } });
@@ -418,6 +428,7 @@ test('a game with no legal moves still ends in a draw', () => {
   } });
   assert.equal(game.winner, 'draw');
   assert.equal(api.getElement('result-title').textContent, 'Deux histoires encore ouvertes');
+  assert.match(api.getElement('result-narrative').textContent, /Aucune lettre ne se referme/);
 });
 
 test('complete games preserve cards and terminate with legal worker moves', () => {

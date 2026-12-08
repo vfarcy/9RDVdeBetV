@@ -9,15 +9,60 @@ const COLORS = [
 ];
 
 const RENDEZVOUS = [
-  'Premier regard',
-  'Lettre secrète',
-  'Jardin d’hiver',
-  'Café de minuit',
-  'Promenade à deux',
-  'Bal masqué',
-  'Clair de lune',
-  'Main dans la main',
-  'Retrouvailles'
+  {
+    name: 'Premier regard',
+    story: 'Un regard s’attarde, et le bruit du monde baisse.',
+    playerEnding: 'B. ose soutenir ce regard.',
+    aiEnding: 'V. répond par un sourire qui reste.'
+  },
+  {
+    name: 'Lettre secrète',
+    story: 'Une lettre pliée attend des mots assez courageux.',
+    playerEnding: 'B. signe la lettre d’une promesse.',
+    aiEnding: 'V. glisse sa réponse entre les lignes.'
+  },
+  {
+    name: 'Jardin d’hiver',
+    story: 'Dans le jardin d’hiver, le silence tient chaud.',
+    playerEnding: 'B. choisit de rester encore un instant.',
+    aiEnding: 'V. rapproche deux chaises du même feu.'
+  },
+  {
+    name: 'Café de minuit',
+    story: 'Le café refroidit, mais la nuit peut attendre.',
+    playerEnding: 'B. prolonge la soirée d’une confidence.',
+    aiEnding: 'V. commande un dernier café, pour rester.'
+  },
+  {
+    name: 'Promenade à deux',
+    story: 'Vos pas cherchent peu à peu le même rythme.',
+    playerEnding: 'B. ralentit pour marcher aux côtés de V.',
+    aiEnding: 'V. accorde son pas à celui de B.'
+  },
+  {
+    name: 'Bal masqué',
+    story: 'Sous les masques, vos voix se reconnaissent.',
+    playerEnding: 'B. reconnaît V. à son rire.',
+    aiEnding: 'V. reconnaît B. à sa façon de sourire.'
+  },
+  {
+    name: 'Clair de lune',
+    story: 'La lune éclaire les mots laissés en suspens.',
+    playerEnding: 'B. ose dire ce qu’il gardait en silence.',
+    aiEnding: 'V. répond sans détourner le regard.'
+  },
+  {
+    name: 'Main dans la main',
+    story: 'Vos mains se frôlent, puis cessent de s’éviter.',
+    playerEnding: 'B. tend la main et la laisse offerte.',
+    aiEnding: 'V. répond à ce geste, sans un mot.'
+  },
+  {
+    name: 'Retrouvailles',
+    story: 'Après l’absence, une voix suffit à vous retrouver.',
+    playerEnding: 'B. reprend le fil de la lettre.',
+    aiEnding: 'V. retrouve une place familière dans cette voix.'
+  }
 ];
 
 // Encodage carte : entier 0..53 (color = Math.floor(id / 9), value = (id % 9) + 1)
@@ -224,10 +269,12 @@ function render() {
       </div>
       <div class="stone-center">
         <strong>Rendez-vous ${idx + 1}</strong>
-        <span class="rendezvous-name">${RENDEZVOUS[idx]}</span>
+        <span class="rendezvous-name">${RENDEZVOUS[idx].name}</span>
+        <span class="rendezvous-story">${RENDEZVOUS[idx].story}</span>
+        ${stone.owner ? `<span class="rendezvous-ending">${stone.owner === 'player' ? RENDEZVOUS[idx].playerEnding : RENDEZVOUS[idx].aiEnding}</span>` : ''}
         ${stone.owner ? (stone.owner === 'player' ? '💕 B.' : '💌 V.') : '♡ À écrire'}
         ${suggested ? '<span class="hint-label">Conseillé</span>' : ''}
-        ${isPlayable ? `<button type="button" class="play-card-btn" data-play="${idx}" aria-label="Déposer le fragment sélectionné au rendez-vous ${idx + 1} : ${RENDEZVOUS[idx]}">Déposer ici</button>` : ''}
+        ${isPlayable ? `<button type="button" class="play-card-btn" data-play="${idx}" aria-label="Déposer le fragment sélectionné au rendez-vous ${idx + 1} : ${RENDEZVOUS[idx].name}">Déposer ici</button>` : ''}
         ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce souvenir</button>` : ''}
       </div>
       <div class="slot player-slot">
@@ -400,7 +447,7 @@ function requestHint() {
     cancelHint();
     game.selectedCardIdx = cardIdx;
     game.suggestedStoneIdx = stoneIdx;
-    setStatus(`Conseil : fragment ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx]}.`);
+    setStatus(`Conseil : fragment ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx].name}.`);
     render();
   };
   worker.onerror = () => handleHintError(worker);
@@ -536,23 +583,31 @@ function showEndDialog(result) {
     document.getElementById('result-title').textContent = 'B. a écrit le dernier chapitre';
     document.getElementById('result-subtitle').textContent = 'Vos émotions ont composé un récit inoubliable.';
     document.getElementById('result-reason').textContent = victoryReason('player');
+    document.getElementById('result-narrative').textContent =
+      'B. rassemble assez de souvenirs pour écrire un dernier chapitre. La voix de V. reste entre les lignes.';
   } else if (result === 'ai') {
     document.getElementById('result-symbol').textContent = '💌';
     document.getElementById('result-title').textContent = 'V. a écrit le dernier chapitre';
     document.getElementById('result-subtitle').textContent = 'V. a composé un récit particulièrement marquant.';
     document.getElementById('result-reason').textContent = victoryReason('ai');
+    document.getElementById('result-narrative').textContent =
+      'V. rassemble assez de souvenirs pour écrire le dernier chapitre. La voix de B. en accompagne les lignes.';
   } else if (result === 'interrupted') {
     document.getElementById('result-symbol').textContent = '⚠';
     document.getElementById('result-title').textContent = 'Partie interrompue';
     document.getElementById('result-subtitle').textContent = 'Cette partie ne peut pas se poursuivre.';
     document.getElementById('result-reason').textContent =
       "V. n'a pas pu répondre à cause d'une erreur. Commencez une nouvelle histoire pour réessayer.";
+    document.getElementById('result-narrative').textContent =
+      'Le dernier mot manque encore à cette lettre. Vous pouvez relancer une histoire.';
   } else {
     document.getElementById('result-symbol').textContent = '🤝';
     document.getElementById('result-title').textContent = 'Deux histoires encore ouvertes';
     document.getElementById('result-subtitle').textContent = 'Aucun récit n’a encore trouvé son dénouement.';
     document.getElementById('result-reason').textContent =
       'B. a scellé ' + playerScore + ' rendez-vous ; V., ' + aiScore + '.';
+    document.getElementById('result-narrative').textContent =
+      'Aucune lettre ne se referme : B. et V. gardent encore des mots à se confier.';
   }
 
   if (!dialog.open) dialog.showModal();

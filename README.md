@@ -19,6 +19,8 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 - Histoire romantique à deux voix : B. et V. composent chacun leur version des neuf rendez-vous.
 - Plateau responsive de neuf rendez-vous nommés.
 - 54 fragments de lettres répartis en six émotions, chacune disponible à neuf intensités.
+- Fond des cartes légèrement teinté selon la couleur de leur émotion.
+- Courtes phrases narratives propres aux rendez-vous et aux souvenirs scellés.
 - Main de six fragments, complétée après la phase de scellement lorsque des fragments restent dans la réserve.
 - Revendication et scellement mathématique des rendez-vous.
 - Dénouement lorsque cinq rendez-vous ou trois rendez-vous consécutifs sont scellés.
@@ -34,7 +36,7 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 
 1. B. sélectionne un fragment de lettre dans sa main.
 2. Il le dépose du côté inférieur d'un rendez-vous qui accepte encore un de ses fragments.
-3. Après avoir déposé son fragment et avant de piocher, B. peut sceller les rendez-vous dont la preuve d'affection est gagnante. Si V. n'a pas encore déposé trois fragments, seuls ceux déjà visibles sur le plateau permettent de prouver qu'il ne peut pas faire mieux : les fragments gardés en main ne comptent pas.
+3. Après avoir déposé son fragment et avant de piocher, B. peut sceller les rendez-vous où il a posé trois fragments et où sa preuve l'emporte. Si V. n'a pas encore posé les siens, le jeu teste toutes ses complétions possibles avec les fragments non visibles sur le plateau, y compris ceux en main ou dans la réserve. Si aucune ne peut battre B., le souvenir peut être scellé ; à égalité, la première preuve de trois fragments achevée l'emporte.
 4. B. pioche automatiquement un fragment si la réserve n'est pas vide, puis V. joue selon le même ordre.
 
 Si un côté ne peut pas déposer de fragment, il passe son tour. Si aucun côté ne peut jouer et que personne n'a atteint une condition de victoire, l'application conclut à une égalité.

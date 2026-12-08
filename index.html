@@ -299,6 +299,15 @@
     }
     .stone-center strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.02rem; }
     .rendezvous-name { display: block; min-height: 2.2em; margin-top: 2px; color: var(--muted); font-size: .7rem; }
+    .rendezvous-story, .rendezvous-ending {
+      display: block;
+      margin-top: 5px;
+      font-size: .68rem;
+      font-style: italic;
+      line-height: 1.3;
+    }
+    .rendezvous-story { color: var(--muted); }
+    .rendezvous-ending { color: var(--burgundy); font-weight: 600; }
     .letter-fragment {
       display: flex;
       align-items: center;
@@ -419,6 +428,13 @@
     }
     .result-score-card strong { display: block; color: var(--burgundy); font-size: 1.7rem; }
     .result-reason { min-height: 2.8em; color: var(--ink); }
+    .result-narrative {
+      margin: 0 0 18px;
+      color: var(--burgundy);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.15rem;
+      font-style: italic;
+    }
     .result-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     select {
       padding: 7px 10px;
@@ -631,14 +647,16 @@
         <li><strong>Sceller</strong> associe durablement le souvenir à votre histoire ; il faut trois fragments de votre côté.</li>
       </ol>
       <p>
-        Vous pouvez sceller un rendez-vous dès que B. y a trois fragments et qu'aucune combinaison
-        restante ne permet à V. de composer une preuve plus forte. Seuls les fragments déjà déposés
-        sur le plateau comptent pour cette preuve : ceux gardés en main ne sont pas pris en compte.
+        B. peut sceller un rendez-vous dès qu'il y a posé trois fragments. Si V. a déjà posé les siens,
+        le jeu compare directement les deux preuves. Sinon, il teste toutes les complétions possibles
+        de la preuve de V. avec les fragments qui ne sont pas encore visibles sur le plateau, qu'ils
+        soient en main ou dans la réserve. Si l'une de ces complétions peut battre la preuve de B.,
+        le scellement doit attendre.
       </p>
       <ul>
-        <li>Si V. peut encore compléter une preuve plus forte, attendez avant de sceller ce souvenir.</li>
-        <li>Si aucune combinaison possible n'est meilleure, le moment peut être scellé.</li>
-        <li>À rang et total identiques, la première combinaison achevée est retenue.</li>
+        <li>Les fragments en main ou dans la réserve ne forment pas encore une preuve, mais restent des possibilités pour V.</li>
+        <li>Si aucune combinaison possible n'est plus forte, B. peut sceller le souvenir.</li>
+        <li>À rang et total identiques, la première preuve de trois fragments achevée l'emporte.</li>
       </ul>
 
       <h3>Ordre complet d'un tour</h3>
@@ -690,6 +708,7 @@
         <div class="result-score-card">V.<strong id="result-ai-score">0</strong></div>
       </div>
       <p class="result-reason" id="result-reason"></p>
+      <p class="result-narrative" id="result-narrative"></p>
       <div class="result-actions">
         <button id="btn-rematch" type="button">Revanche</button>
         <button class="secondary-button" id="btn-review-board" type="button">Revoir le plateau</button>
