@@ -19,10 +19,11 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 - Histoire romantique à deux voix : B. et V. composent chacun leur version des neuf rendez-vous.
 - Plateau responsive de neuf rendez-vous nommés.
 - 54 cartes réparties en six émotions, chacune disponible de 1 à 9.
-- Main de six cartes avec pioche automatique lorsque des cartes restent.
+- Main de six cartes, complétée après la phase de scellement lorsque des cartes restent.
 - Revendication et scellement mathématique des rendez-vous.
 - Dénouement lorsque cinq rendez-vous ou trois rendez-vous consécutifs sont scellés.
-- Trois temps de réflexion pour l'IA : 400 ms, 900 ms ou 1,8 s.
+- Trois temps de réflexion dans les options avancées : 400 ms, 900 ms (par défaut) ou 1,8 s.
+- Trois niveaux de difficulté indépendants du temps de réflexion, et un conseil facultatif pour B.
 - Web Worker pour garder l'interface réactive pendant les simulations.
 - Commandes utilisables au clavier pour sélectionner une carte, la placer et sceller un rendez-vous.
 - Règles intégrées avec résumé rapide, exemple du premier coup, classement et comparaisons des preuves.
@@ -33,9 +34,10 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 
 1. B. sélectionne une émotion dans sa main.
 2. Il place cette carte du côté inférieur d'un rendez-vous qui accepte encore une de ses cartes.
-3. Une nouvelle carte est automatiquement piochée si possible.
-4. Dès que B. possède trois cartes sur un rendez-vous, il peut en sceller le souvenir si V. ne peut pas former une preuve gagnante : plus forte, ou à égalité si V. a complété sa preuve en premier.
-5. V. ajoute à son tour une émotion choisie par l'IA.
+3. Après avoir posé sa carte et avant de piocher, B. peut sceller les rendez-vous dont la preuve est gagnante. Si l'adversaire n'a pas encore posé trois cartes, seules les cartes déjà visibles sur le plateau permettent de prouver qu'il ne peut pas faire mieux : les cartes en main ne comptent pas.
+4. B. pioche automatiquement si des cartes restent, puis V. joue selon le même ordre.
+
+Si un côté ne peut pas poser de carte, il passe son tour. Si aucun côté ne peut jouer et que personne n'a atteint une condition de victoire, l'application conclut à une égalité.
 
 Chaque rendez-vous accepte au maximum trois cartes de B. et trois cartes de V. Une fois scellé, il ne peut plus recevoir de carte.
 
@@ -61,6 +63,16 @@ L'IA ne reçoit pas la main de B. Elle connaît uniquement :
 - la taille de la main adverse.
 
 Elle crée des répartitions possibles des cartes inconnues et compare les coups par simulations Monte-Carlo. Les simulations évaluent les formations partielles, les rendez-vous déjà scellés et les menaces sur les séquences de rendez-vous. Le calcul est exécuté dans `ai.worker.js`.
+
+Le niveau de V. peut être modifié indépendamment du temps de réflexion :
+
+- **Découverte** : V. choisit au hasard parmi les coups autorisés.
+- **Équilibré** : V. choisit au hasard parmi les cinq meilleurs coups évalués, ou moins s'il y en a moins.
+- **Confirmé** (par défaut) : V. choisit son meilleur coup évalué.
+
+Le temps de réflexion se règle dans **Options avancées**. Un temps plus long permet davantage de simulations, sans garantir un meilleur coup ; en Découverte, le choix de V. reste aléatoire.
+
+Le bouton **Conseil** suggère une carte de B. et un rendez-vous, sans jouer à sa place. Il utilise le temps de réflexion choisi et le niveau Confirmé, sans connaître la main de V. Le conseil reste une estimation et ne garantit pas la victoire.
 
 ## Installation et lancement local
 
@@ -95,7 +107,7 @@ Le script :
 Puis ajoutez les fichiers modifiés, committez et poussez :
 
 ```powershell
-git add README.md index.html app.js ai.worker.js build-info.js generate-build-info.mjs
+git add README.md index.html app.js ai.worker.js build-info.js generate-build-info.mjs tests
 git commit -m "Description de la mise à jour"
 git push origin main
 ```
@@ -112,7 +124,9 @@ GitHub Pages publie automatiquement la nouvelle version depuis `main`.
 ├── app.js
 ├── ai.worker.js
 ├── build-info.js
-└── generate-build-info.mjs
+├── generate-build-info.mjs
+└── tests
+    └── game.test.cjs
 ```
 
 - `index.html` : interface, styles, règles et écran final.
@@ -120,6 +134,7 @@ GitHub Pages publie automatiquement la nouvelle version depuis `main`.
 - `ai.worker.js` : déterminisation, simulation et choix des coups de V.
 - `build-info.js` : numéro et horodatages du build publié.
 - `generate-build-info.mjs` : préparation automatique d'une publication.
+- `tests/game.test.cjs` : tests du moteur, de l'arbitrage et des tours.
 - `.nojekyll` : désactive le traitement Jekyll sur GitHub Pages.
 
 ## Technologies
@@ -133,7 +148,15 @@ GitHub Pages publie automatiquement la nouvelle version depuis `main`.
 - Python 3 pour le serveur local
 - GitHub Pages
 
-Aucune suite de tests automatisée n'est configurée dans le dépôt.
+## Tests
+
+Avec Node.js 18 ou plus récent :
+
+```powershell
+node --test tests\game.test.cjs
+```
+
+Les tests vérifient notamment le classement des combinaisons, les preuves de revendication et l'ordre des actions avant la pioche.
 
 ## Portée actuelle
 

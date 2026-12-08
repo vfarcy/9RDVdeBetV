@@ -29,50 +29,6 @@ initComboTable();
 
 const eval3 = (a, b, c) => COMBO_TABLE[(a * 54 + b) * 54 + c];
 
-function getProvableClaims(stones, side, unknownPool) {
-  const claims = [];
-  const oppSide = side === 'ai' ? 'player' : 'ai';
-
-  for (let i = 0; i < 9; i++) {
-    const s = stones[i];
-    if (s.owner !== null || s[side].length < 3) continue;
-    const myScore = eval3(s[side][0], s[side][1], s[side][2]);
-    const opp = s[oppSide];
-
-    if (opp.length === 3) {
-      const oppScore = eval3(opp[0], opp[1], opp[2]);
-      if (myScore > oppScore || (myScore === oppScore && s.firstToThree === side)) {
-        claims.push(i);
-      }
-      continue;
-    }
-
-    let beaten = false;
-    const n = unknownPool.length;
-    if (opp.length === 2) {
-      for (let x = 0; x < n; x++) {
-        if (eval3(opp[0], opp[1], unknownPool[x]) > myScore) { beaten = true; break; }
-      }
-    } else if (opp.length === 1) {
-      for (let x = 0; x < n && !beaten; x++) {
-        for (let y = x + 1; y < n; y++) {
-          if (eval3(opp[0], unknownPool[x], unknownPool[y]) > myScore) { beaten = true; break; }
-        }
-      }
-    } else {
-      for (let x = 0; x < n && !beaten; x++) {
-        for (let y = x + 1; y < n && !beaten; y++) {
-          for (let z = y + 1; z < n; z++) {
-            if (eval3(unknownPool[x], unknownPool[y], unknownPool[z]) > myScore) { beaten = true; break; }
-          }
-        }
-      }
-    }
-    if (!beaten) claims.push(i);
-  }
-  return claims;
-}
-
 function evaluateBoardState(stones) {
   let score = 0;
   let aiWon = 0, plWon = 0;
@@ -140,7 +96,20 @@ function partialPotential(a, b) {
   return pot;
 }
 
-function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs) {
+function chooseMove(moves, difficulty) {
+  if (difficulty === 'expert') return moves[0];
+  if (difficulty === 'beginner') {
+    return moves[Math.floor(Math.random() * moves.length)];
+  }
+  if (difficulty === 'intermediate') {
+    const evaluated = moves.filter(move => move.visits > 0);
+    const candidates = (evaluated.length ? evaluated : moves).slice(0, 5);
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+  throw new Error(`Unknown difficulty: ${difficulty}`);
+}
+
+function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs, difficulty = 'expert') {
   const deadline = performance.now() + timeBudgetMs;
   const seen = new Uint8Array(54);
   for (const c of aiHand) seen[c] = 1;
@@ -151,21 +120,17 @@ function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs
   const unknown = [];
   for (let id = 0; id < 54; id++) if (!seen[id]) unknown.push(id);
 
-  const claimsBefore = getProvableClaims(stones, 'ai', unknown);
-  const simStonesBase = JSON.parse(JSON.stringify(stones));
-  for (const idx of claimsBefore) simStonesBase[idx].owner = 'ai';
-
   const moves = [];
   for (const cardId of aiHand) {
     for (let sIdx = 0; sIdx < 9; sIdx++) {
-      if (simStonesBase[sIdx].owner === null && simStonesBase[sIdx].ai.length < 3) {
+      if (stones[sIdx].owner === null && stones[sIdx].ai.length < 3) {
         moves.push({ cardId, stoneIdx: sIdx, totalScore: 0, visits: 0 });
       }
     }
   }
 
   if (moves.length === 0) {
-    return { claimsBefore, stoneIdx: null, cardId: null, simCount: 0 };
+    return { stoneIdx: null, cardId: null, simCount: 0 };
   }
 
   let simCount = 0;
@@ -200,7 +165,7 @@ function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs
       const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
 
-    const st = simStonesBase.map(s => ({
+    const st = stones.map(s => ({
       ai: s.ai.slice(),
       player: s.player.slice(),
       owner: s.owner,
@@ -263,10 +228,9 @@ function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs
     const bScore = b.visits > 0 ? b.totalScore / b.visits : -Infinity;
     return bScore - aScore;
   });
-  const best = moves[0];
+  const best = chooseMove(moves, difficulty);
 
   return {
-    claimsBefore,
     stoneIdx: best.stoneIdx,
     cardId: best.cardId,
     simCount
@@ -275,7 +239,7 @@ function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs
 
 self.onmessage = (e) => {
   if (e.data.type !== 'THINK') return;
-  const { gameId, aiHand, stones, deckCount, playerHandSize, timeBudgetMs } = e.data;
-  const result = computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs);
+  const { gameId, aiHand, stones, deckCount, playerHandSize, timeBudgetMs, difficulty } = e.data;
+  const result = computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs, difficulty);
   self.postMessage({ type: 'MOVE', gameId, ...result });
 };

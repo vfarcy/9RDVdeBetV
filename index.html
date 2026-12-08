@@ -80,6 +80,9 @@
     .duel-label strong:first-child { color: var(--burgundy); }
     .duel-label strong:last-child { color: #a36d19; }
     .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .advanced-options { color: var(--muted); font-size: .8rem; }
+    .advanced-options summary { cursor: pointer; color: var(--burgundy); }
+    .advanced-options label { display: block; margin-top: 6px; }
     .secondary-button {
       background: #fffaf7;
       color: var(--burgundy);
@@ -261,6 +264,8 @@
       transform: translateY(-3px);
       box-shadow: 0 13px 28px -18px rgba(107,29,58,.55);
     }
+    .stone.suggested { border-color: var(--amber); box-shadow: 0 0 0 3px #f3d7a4; }
+    .hint-label { display: block; color: #76500f; font-size: .72rem; font-weight: 700; }
     .stone.won-player { border-color: #b14a6a; background: linear-gradient(165deg, #fff8fa, #f7dce5); }
     .stone.won-ai { border-color: #b68a3a; background: linear-gradient(165deg, #fffaf0, #f3e4c3); }
     .slot {
@@ -435,26 +440,37 @@
     </div>
     <div class="controls">
       <button class="secondary-button" id="btn-rules" type="button">Règles du jeu</button>
-      <label style="font-size:0.8rem; color:var(--muted);">Temps de V. :
-        <select id="ai-time">
-          <option value="400">Pressé (400 ms)</option>
-          <option value="900" selected>Attentionné (900 ms)</option>
-          <option value="1800">Passionné (1,8 s)</option>
+      <label style="font-size:0.8rem; color:var(--muted);">Niveau de V. :
+        <select id="ai-difficulty">
+          <option value="beginner">Découverte</option>
+          <option value="intermediate">Équilibré</option>
+          <option value="expert" selected>Confirmé</option>
         </select>
       </label>
+      <details class="advanced-options">
+        <summary>Options avancées</summary>
+        <label>Temps de réflexion :
+          <select id="ai-time">
+            <option value="400">Pressé (400 ms)</option>
+            <option value="900" selected>Attentionné (900 ms)</option>
+            <option value="1800">Passionné (1,8 s)</option>
+          </select>
+        </label>
+      </details>
       <button id="btn-new">Nouvelle histoire</button>
     </div>
   </header>
 
-  <div id="status">Initialisation...</div>
+  <div id="status" role="status" aria-live="polite">Initialisation...</div>
   <div id="turn-actions">
-    <button id="btn-finish-turn" hidden>À V. de répondre</button>
+    <button class="secondary-button" id="btn-hint" type="button">Conseil</button>
+    <button id="btn-finish-turn" hidden>Terminer mon tour</button>
   </div>
   <div id="board"></div>
 
   <div id="player-area">
     <div id="hand"></div>
-    <div class="stats">Choisissez une émotion pour B., puis le rendez-vous où la déposer. Vous pouvez sceller un souvenir avant ou après votre carte.</div>
+    <div class="stats">Choisissez une émotion, déposez-la, puis scellez vos souvenirs avant de piocher.</div>
   </div>
 
   <dialog id="rules-dialog" aria-labelledby="rules-title">
@@ -507,7 +523,8 @@
       <p>
         Cliquez d'abord sur <strong>Tendresse 4</strong>, puis sur
         <strong>Premier regard</strong>. La carte se place de votre côté.
-        Une nouvelle carte rejoint votre main, puis V. ajoute sa nuance au récit.
+        Si un souvenir peut être scellé, choisissez de le faire ou non, puis terminez votre tour.
+        Une carte est ensuite piochée automatiquement si possible, puis V. ajoute sa nuance au récit.
       </p>
 
       <h3>Avant de jouer : ce qui se trouve sur le plateau</h3>
@@ -516,7 +533,7 @@
         <li>Il y a <strong>9 rendez-vous</strong>, numérotés de gauche à droite.</li>
         <li>Les cartes en <strong>bas</strong> appartiennent à B. ; celles en <strong>haut</strong> appartiennent à V.</li>
         <li>Chaque côté peut y poser au maximum <strong>3 cartes</strong>.</li>
-        <li>La main contient toujours 6 cartes tant que la pioche le permet.</li>
+        <li>Après la pioche, la main retrouve 6 cartes tant que la pioche le permet.</li>
         <li>Une fois un rendez-vous scellé, plus aucune carte ne peut y être posée.</li>
       </ul>
 
@@ -582,8 +599,8 @@
       </ol>
       <p>
         Vous pouvez sceller un rendez-vous dès que B. y a trois émotions et qu'aucune combinaison
-        restante ne permet à V. de composer une preuve plus forte. Le jeu examine les émotions
-        encore possibles pour V.
+        restante ne permet à V. de composer une preuve plus forte. Seules les cartes déjà posées
+        sur le plateau comptent pour cette preuve : les cartes en main ne sont pas prises en compte.
       </p>
       <ul>
         <li>Si V. peut encore compléter une preuve plus forte, attendez avant de sceller ce souvenir.</li>
@@ -593,20 +610,18 @@
 
       <h3>Ordre complet d'un tour</h3>
       <ol>
-        <li>Avant de poser, scellez les rendez-vous déjà prouvés si vous le souhaitez.</li>
         <li>Sélectionnez puis posez exactement une émotion.</li>
+        <li>Si des souvenirs peuvent être scellés, choisissez lesquels sceller, puis cliquez sur <strong>Terminer mon tour</strong>.</li>
         <li>Une nouvelle carte arrive automatiquement depuis la pioche si possible.</li>
-        <li>Si un bouton apparaît, choisissez vos rendez-vous à sceller.</li>
-        <li>Cliquez sur <strong>À V. de répondre</strong>, si ce bouton est proposé.</li>
-        <li>V. ajoute une émotion et scelle les souvenirs déjà assurés ; le tour revient ensuite à B.</li>
+        <li>V. pose une émotion, scelle les souvenirs assurés, puis pioche ; le tour revient ensuite à B.</li>
       </ol>
 
       <h3>Comment une partie se termine</h3>
       <p>
         L'histoire s'achève dès que B. ou V. a scellé cinq rendez-vous, ou trois rendez-vous voisins :
-        assez de souvenirs pour écrire un dernier chapitre. Quand plus aucun côté ne peut poser de carte,
-        les rendez-vous encore certains sont scellés automatiquement. Si aucun récit n'atteint ces jalons,
-        la partie se termine sur une égalité.
+        assez de souvenirs pour écrire un dernier chapitre. Si un côté ne peut pas poser de carte,
+        il passe son tour. Quand aucun côté ne peut jouer et qu'aucun récit n'atteint ces jalons,
+        l'application termine la partie sur une égalité.
       </p>
 
       <h3>Conseil pour débuter</h3>
@@ -615,6 +630,17 @@
         Les rendez-vous voisins peuvent aussi composer une jolie conclusion : sceller trois chapitres côte à côte
         suffit parfois à refermer l'histoire.
       </p>
+      <p>Le bouton <strong>Conseil</strong> propose une émotion et un rendez-vous sans jouer à votre place
+        ni connaître la main de V. : il ne garantit pas la victoire.</p>
+      <h3>Choisir le niveau de V.</h3>
+      <ul>
+        <li><strong>Découverte</strong> : V. choisit au hasard parmi les coups autorisés.</li>
+        <li><strong>Équilibré</strong> : V. choisit au hasard parmi les cinq meilleurs coups évalués, ou moins s'il y en a moins.</li>
+        <li><strong>Confirmé</strong> : V. choisit le meilleur coup évalué. C'est le niveau par défaut.</li>
+      </ul>
+      <p>Dans les <strong>Options avancées</strong>, le temps de réflexion règle l'attente et le temps
+        de simulation de V. et du conseil. Un temps plus long ne garantit pas un meilleur coup ;
+        en Découverte, le choix de V. reste aléatoire quel que soit ce temps.</p>
     </div>
   </dialog>
 
@@ -646,7 +672,7 @@
     Déployé le <time id="build-deployed">—</time>
   </footer>
 
-  <script src="build-info.js?v=12"></script>
-  <script type="module" src="app.js?v=12"></script>
+  <script src="build-info.js?v=13"></script>
+  <script type="module" src="app.js?v=13"></script>
 </body>
 </html>

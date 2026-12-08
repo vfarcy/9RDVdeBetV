@@ -54,7 +54,7 @@ export function evaluateCombo(cards) {
  * l'adversaire ne peut en aucun cas former une combinaison strictement supérieure
  * (ou égale si le défenseur a posé sa 3e carte en second, selon la règle du premier arrivé).
  */
-export function canClaimStone(stones, stoneIdx, side, ownHand = []) {
+export function canClaimStone(stones, stoneIdx, side) {
   const stone = stones[stoneIdx];
   if (stone.owner !== null) return false;
   const myCards = stone[side];
@@ -72,7 +72,6 @@ export function canClaimStone(stones, stoneIdx, side, ownHand = []) {
 
   // Lister toutes les émotions visibles sur les 9 rendez-vous.
   const visible = new Uint8Array(54);
-  for (const c of ownHand) visible[c] = 1;
   for (let i = 0; i < 9; i++) {
     for (const c of stones[i].player) visible[c] = 1;
     for (const c of stones[i].ai) visible[c] = 1;
@@ -130,18 +129,30 @@ export function checkWinner(stones) {
 
 // --- ÉTAT DU JEU ---
 let aiWorker = null;
+let hintWorker = null;
 let gameId = 0;
 let game = null;
+
+function createGameWorker() {
+  const workerUrl = new URL('ai.worker.js', import.meta.url);
+  if (window.BUILD_INFO) workerUrl.searchParams.set('v', window.BUILD_INFO.build);
+  return new Worker(workerUrl, { type: 'module' });
+}
+
+function cancelHint() {
+  if (hintWorker) hintWorker.terminate();
+  hintWorker = null;
+  if (game) game.suggestedStoneIdx = null;
+}
 
 function startNewGame() {
   gameId++;
   if (aiWorker) aiWorker.terminate();
+  cancelHint();
   const resultDialog = document.getElementById('result-dialog');
   if (resultDialog.open) resultDialog.close();
 
-  const workerUrl = new URL('ai.worker.js', import.meta.url);
-  if (window.BUILD_INFO) workerUrl.searchParams.set('v', window.BUILD_INFO.build);
-  aiWorker = new Worker(workerUrl, { type: 'module' });
+  aiWorker = createGameWorker();
   aiWorker.onmessage = handleAiMessage;
   aiWorker.onerror = handleAiError;
   aiWorker.onmessageerror = handleAiError;
@@ -164,6 +175,7 @@ function startNewGame() {
     })),
     turn: 'player',
     selectedCardIdx: null,
+    suggestedStoneIdx: null,
     awaitingEndTurn: false,
     winner: null,
     lastSimCount: 0
@@ -193,10 +205,11 @@ function render() {
   game.stones.forEach((stone, idx) => {
     const div = document.createElement('div');
     const isPlayable = !game.winner && game.turn === 'player' && !game.awaitingEndTurn && !stone.owner && stone.player.length < 3 && game.selectedCardIdx !== null;
-    div.className = `stone ${stone.owner ? 'won-' + stone.owner : ''} ${isPlayable ? 'playable' : ''}`;
+    const suggested = isPlayable && game.suggestedStoneIdx === idx;
+    div.className = `stone ${stone.owner ? 'won-' + stone.owner : ''} ${isPlayable ? 'playable' : ''} ${suggested ? 'suggested' : ''}`;
 
-    const claimable = !game.winner && game.turn === 'player' &&
-      canClaimStone(game.stones, idx, 'player', game.playerHand);
+    const claimable = !game.winner && game.turn === 'player' && game.awaitingEndTurn &&
+      canClaimStone(game.stones, idx, 'player');
 
     div.innerHTML = `
       <div class="slot ai-slot">
@@ -207,6 +220,7 @@ function render() {
         <strong>Rendez-vous ${idx + 1}</strong>
         <span class="rendezvous-name">${RENDEZVOUS[idx]}</span>
         ${stone.owner ? (stone.owner === 'player' ? '💕 B.' : '💌 V.') : '♡ À écrire'}
+        ${suggested ? '<span class="hint-label">Conseillé</span>' : ''}
         ${isPlayable ? `<button type="button" class="play-card-btn" data-play="${idx}" aria-label="Placer la carte sélectionnée au rendez-vous ${idx + 1} : ${RENDEZVOUS[idx]}">Placer ici</button>` : ''}
         ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce moment</button>` : ''}
       </div>
@@ -236,7 +250,11 @@ function render() {
 
   const handEl = document.getElementById('hand');
   const finishTurnBtn = document.getElementById('btn-finish-turn');
+  const hintBtn = document.getElementById('btn-hint');
   finishTurnBtn.hidden = !game.awaitingEndTurn || Boolean(game.winner);
+  hintBtn.disabled = Boolean(hintWorker) || Boolean(game.winner) ||
+    game.turn !== 'player' || game.awaitingEndTurn || !canSidePlay('player');
+  hintBtn.textContent = hintWorker ? 'Recherche…' : 'Conseil';
   handEl.innerHTML = '';
   game.playerHand.forEach((cardId, idx) => {
     const button = document.createElement('button');
@@ -251,6 +269,10 @@ function render() {
     button.dataset.handIndex = idx;
     button.onclick = () => {
       if (game.winner || game.turn !== 'player' || game.awaitingEndTurn) return;
+      if (hintWorker || game.suggestedStoneIdx !== null) {
+        cancelHint();
+        setStatus("À vous, B. : choisissez une émotion pour écrire le prochain souvenir.");
+      }
       game.selectedCardIdx = (game.selectedCardIdx === idx) ? null : idx;
       const cardSelected = game.selectedCardIdx !== null;
       render();
@@ -265,7 +287,8 @@ function render() {
 }
 
 function claimByPlayer(stoneIdx) {
-  if (!canClaimStone(game.stones, stoneIdx, 'player', game.playerHand)) return;
+  if (game.winner || game.turn !== 'player' || !game.awaitingEndTurn ||
+      !canClaimStone(game.stones, stoneIdx, 'player')) return;
   game.stones[stoneIdx].owner = 'player';
   const w = checkWinner(game.stones);
   if (w) {
@@ -282,6 +305,7 @@ function playPlayerCard(stoneIdx) {
   if (game.winner || game.turn !== 'player' || game.awaitingEndTurn || game.selectedCardIdx === null) return;
   const stone = game.stones[stoneIdx];
   if (stone.owner || stone.player.length >= 3) return;
+  cancelHint();
 
   const [cardId] = game.playerHand.splice(game.selectedCardIdx, 1);
   stone.player.push(cardId);
@@ -290,26 +314,29 @@ function playPlayerCard(stoneIdx) {
   }
   game.selectedCardIdx = null;
 
-  if (game.deck.length > 0) {
-    game.playerHand.push(game.deck.pop());
-    game.playerHand.sort((a, b) => a - b);
-  }
-
   if (game.stones.some((s, idx) =>
-    !s.owner && canClaimStone(game.stones, idx, 'player', game.playerHand)
+    !s.owner && canClaimStone(game.stones, idx, 'player')
   )) {
     game.awaitingEndTurn = true;
-    setStatus("Un rendez-vous peut être scellé, puis V. répondra avec son IA.");
+    setStatus("Scellez les rendez-vous de votre choix, puis piochez pour laisser V. répondre.");
     render();
     return;
   }
 
+  finishPlayerTurn();
+}
+
+function finishPlayerTurn() {
+  if (game.winner || game.turn !== 'player') return;
+  game.awaitingEndTurn = false;
+  if (game.deck.length > 0) {
+    game.playerHand.push(game.deck.pop());
+    game.playerHand.sort((a, b) => a - b);
+  }
   continueAfterPlayerMove();
 }
 
 function continueAfterPlayerMove() {
-  if (game.winner) return;
-  game.awaitingEndTurn = false;
   game.selectedCardIdx = null;
 
   if (!canSidePlay('ai')) {
@@ -335,24 +362,69 @@ function continueAfterPlayerMove() {
     playerHandSize: game.playerHand.length,
     stones: JSON.parse(JSON.stringify(game.stones)),
     deckCount: game.deck.length,
-    timeBudgetMs
+    timeBudgetMs,
+    difficulty: document.getElementById('ai-difficulty').value
   });
+}
+
+function requestHint() {
+  if (hintWorker || game.winner || game.turn !== 'player' ||
+      game.awaitingEndTurn || !canSidePlay('player')) return;
+  cancelHint();
+  const worker = createGameWorker();
+  hintWorker = worker;
+  const swapSide = side => side === 'player' ? 'ai' : side === 'ai' ? 'player' : null;
+  const stones = game.stones.map(stone => ({
+    player: [...stone.ai],
+    ai: [...stone.player],
+    owner: swapSide(stone.owner),
+    firstToThree: swapSide(stone.firstToThree)
+  }));
+  worker.onmessage = event => {
+    if (hintWorker !== worker) return;
+    const { type, gameId: resultGameId, cardId, stoneIdx } = event.data;
+    const cardIdx = game.playerHand.indexOf(cardId);
+    const stone = game.stones[stoneIdx];
+    if (type !== 'MOVE' || resultGameId !== gameId || game.winner ||
+        game.turn !== 'player' || game.awaitingEndTurn ||
+        cardIdx === -1 || !stone || stone.owner !== null || stone.player.length >= 3) {
+      handleHintError(worker);
+      return;
+    }
+    cancelHint();
+    game.selectedCardIdx = cardIdx;
+    game.suggestedStoneIdx = stoneIdx;
+    setStatus(`Conseil : ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx]}.`);
+    render();
+  };
+  worker.onerror = () => handleHintError(worker);
+  worker.onmessageerror = () => handleHintError(worker);
+  setStatus("Recherche d'un conseil pour B.…");
+  render();
+  worker.postMessage({
+    type: 'THINK',
+    gameId,
+    aiHand: [...game.playerHand],
+    playerHandSize: game.aiHand.length,
+    stones,
+    deckCount: game.deck.length,
+    timeBudgetMs: Number(document.getElementById('ai-time').value),
+    difficulty: 'expert'
+  });
+}
+
+function handleHintError(worker) {
+  if (hintWorker !== worker) return;
+  cancelHint();
+  setStatus("Le conseil n'a pas pu être calculé. Vous pouvez continuer à jouer.");
+  render();
 }
 
 function handleAiMessage(e) {
   if (e.data.type === 'MOVE' && e.data.gameId === gameId) {
-    const { claimsBefore, stoneIdx, cardId, simCount } = e.data;
+    const { stoneIdx, cardId, simCount } = e.data;
     game.lastSimCount = simCount;
 
-    // 1. Rendez-vous scellés par V. avant de jouer
-    for (const idx of claimsBefore) {
-      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) {
-        game.stones[idx].owner = 'ai';
-        if (checkAndHandleEnd()) return;
-      }
-    }
-
-    // 2. Réponse de V.
     if (cardId !== null && stoneIdx !== null) {
       const handPos = game.aiHand.indexOf(cardId);
       if (handPos !== -1) game.aiHand.splice(handPos, 1);
@@ -361,16 +433,14 @@ function handleAiMessage(e) {
       if (stone.ai.length === 3 && stone.firstToThree === null) {
         stone.firstToThree = 'ai';
       }
+      for (let idx = 0; idx < game.stones.length; idx++) {
+        if (canClaimStone(game.stones, idx, 'ai')) {
+          game.stones[idx].owner = 'ai';
+          if (checkAndHandleEnd()) return;
+        }
+      }
       if (game.deck.length > 0) {
         game.aiHand.push(game.deck.pop());
-      }
-    }
-
-    // 3. Rendez-vous scellés par V. après sa réponse
-    for (let idx = 0; idx < game.stones.length; idx++) {
-      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) {
-        game.stones[idx].owner = 'ai';
-        if (checkAndHandleEnd()) return;
       }
     }
 
@@ -426,16 +496,6 @@ function checkAndHandleEnd() {
 }
 
 function finalizeGame() {
-  for (let i = 0; i < 9; i++) {
-    if (canClaimStone(game.stones, i, 'player', game.playerHand)) {
-      game.stones[i].owner = 'player';
-      if (checkAndHandleEnd()) return;
-    }
-    if (canClaimStone(game.stones, i, 'ai', game.aiHand)) {
-      game.stones[i].owner = 'ai';
-      if (checkAndHandleEnd()) return;
-    }
-  }
   game.winner = 'draw';
   setStatus("Les rendez-vous sont terminés, mais aucun récit n'a réuni cinq souvenirs ou trois voisins. Les deux histoires restent ouvertes.");
   render();
@@ -503,7 +563,8 @@ function renderBuildInfo() {
 }
 
 document.getElementById('btn-new').onclick = startNewGame;
-document.getElementById('btn-finish-turn').onclick = continueAfterPlayerMove;
+document.getElementById('btn-finish-turn').onclick = finishPlayerTurn;
+document.getElementById('btn-hint').onclick = requestHint;
 document.getElementById('btn-rematch').onclick = startNewGame;
 document.getElementById('btn-review-board').onclick = () =>
   document.getElementById('result-dialog').close();
