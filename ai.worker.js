@@ -165,7 +165,7 @@ function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs
   }
 
   if (moves.length === 0) {
-    return { claimsBefore, stoneIdx: null, cardId: null, claimsAfter: [], simCount: 0 };
+    return { claimsBefore, stoneIdx: null, cardId: null, simCount: 0 };
   }
 
   let simCount = 0;
@@ -265,17 +265,10 @@ function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs
   });
   const best = moves[0];
 
-  simStonesBase[best.stoneIdx].ai.push(best.cardId);
-  if (simStonesBase[best.stoneIdx].ai.length === 3 && simStonesBase[best.stoneIdx].firstToThree === null) {
-    simStonesBase[best.stoneIdx].firstToThree = 'ai';
-  }
-  const claimsAfter = getProvableClaims(simStonesBase, 'ai', unknown);
-
   return {
     claimsBefore,
     stoneIdx: best.stoneIdx,
     cardId: best.cardId,
-    claimsAfter,
     simCount
   };
 }

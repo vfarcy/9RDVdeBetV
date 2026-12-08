@@ -139,7 +139,9 @@ function startNewGame() {
   const resultDialog = document.getElementById('result-dialog');
   if (resultDialog.open) resultDialog.close();
 
-  aiWorker = new Worker('ai.worker.js', { type: 'module' });
+  const workerUrl = new URL('ai.worker.js', import.meta.url);
+  if (window.BUILD_INFO) workerUrl.searchParams.set('v', window.BUILD_INFO.build);
+  aiWorker = new Worker(workerUrl, { type: 'module' });
   aiWorker.onmessage = handleAiMessage;
   aiWorker.onerror = handleAiError;
   aiWorker.onmessageerror = handleAiError;
@@ -205,6 +207,7 @@ function render() {
         <strong>Rendez-vous ${idx + 1}</strong>
         <span class="rendezvous-name">${RENDEZVOUS[idx]}</span>
         ${stone.owner ? (stone.owner === 'player' ? '💕 B.' : '💌 V.') : '♡ À écrire'}
+        ${isPlayable ? `<button type="button" class="play-card-btn" data-play="${idx}" aria-label="Placer la carte sélectionnée au rendez-vous ${idx + 1} : ${RENDEZVOUS[idx]}">Placer ici</button>` : ''}
         ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce moment</button>` : ''}
       </div>
       <div class="slot player-slot">
@@ -214,9 +217,16 @@ function render() {
     `;
 
     div.onclick = (e) => {
-      if (e.target.dataset.claim !== undefined) {
+      const claimButton = e.target.closest('[data-claim]');
+      if (claimButton) {
         e.stopPropagation();
-        claimByPlayer(Number(e.target.dataset.claim));
+        claimByPlayer(Number(claimButton.dataset.claim));
+        return;
+      }
+      const playButton = e.target.closest('[data-play]');
+      if (playButton) {
+        e.stopPropagation();
+        playPlayerCard(Number(playButton.dataset.play));
         return;
       }
       playPlayerCard(idx);
@@ -229,18 +239,28 @@ function render() {
   finishTurnBtn.hidden = !game.awaitingEndTurn || Boolean(game.winner);
   handEl.innerHTML = '';
   game.playerHand.forEach((cardId, idx) => {
-    const div = document.createElement('div');
-    div.className = `card ${game.selectedCardIdx === idx ? 'selected' : ''}`;
-    div.style.background = COLORS[cardColor(cardId)].hex;
-    div.textContent = `${COLORS[cardColor(cardId)].symbol} ${cardValue(cardId)}`;
-    div.title = `${COLORS[cardColor(cardId)].name} — intensité ${cardValue(cardId)}`;
-    div.setAttribute('aria-label', `${COLORS[cardColor(cardId)].name}, intensité ${cardValue(cardId)}`);
-    div.onclick = () => {
+    const button = document.createElement('button');
+    const selected = game.selectedCardIdx === idx;
+    button.type = 'button';
+    button.className = `card ${selected ? 'selected' : ''}`;
+    button.style.background = COLORS[cardColor(cardId)].hex;
+    button.textContent = `${COLORS[cardColor(cardId)].symbol} ${cardValue(cardId)}`;
+    button.title = `${COLORS[cardColor(cardId)].name} — intensité ${cardValue(cardId)}`;
+    button.setAttribute('aria-label', `${COLORS[cardColor(cardId)].name}, intensité ${cardValue(cardId)}`);
+    button.setAttribute('aria-pressed', String(selected));
+    button.dataset.handIndex = idx;
+    button.onclick = () => {
       if (game.winner || game.turn !== 'player' || game.awaitingEndTurn) return;
       game.selectedCardIdx = (game.selectedCardIdx === idx) ? null : idx;
+      const cardSelected = game.selectedCardIdx !== null;
       render();
+      if (cardSelected) {
+        document.querySelector('#board [data-play]')?.focus();
+      } else {
+        handEl.querySelector(`[data-hand-index="${idx}"]`)?.focus();
+      }
     };
-    handEl.appendChild(div);
+    handEl.appendChild(button);
   });
 }
 
@@ -321,14 +341,16 @@ function continueAfterPlayerMove() {
 
 function handleAiMessage(e) {
   if (e.data.type === 'MOVE' && e.data.gameId === gameId) {
-    const { claimsBefore, stoneIdx, cardId, claimsAfter, simCount } = e.data;
+    const { claimsBefore, stoneIdx, cardId, simCount } = e.data;
     game.lastSimCount = simCount;
 
     // 1. Rendez-vous scellés par V. avant de jouer
     for (const idx of claimsBefore) {
-      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) game.stones[idx].owner = 'ai';
+      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) {
+        game.stones[idx].owner = 'ai';
+        if (checkAndHandleEnd()) return;
+      }
     }
-    if (checkAndHandleEnd()) return;
 
     // 2. Réponse de V.
     if (cardId !== null && stoneIdx !== null) {
@@ -345,10 +367,12 @@ function handleAiMessage(e) {
     }
 
     // 3. Rendez-vous scellés par V. après sa réponse
-    for (const idx of claimsAfter) {
-      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) game.stones[idx].owner = 'ai';
+    for (let idx = 0; idx < game.stones.length; idx++) {
+      if (canClaimStone(game.stones, idx, 'ai', game.aiHand)) {
+        game.stones[idx].owner = 'ai';
+        if (checkAndHandleEnd()) return;
+      }
     }
-    if (checkAndHandleEnd()) return;
 
     // Vérifier si le joueur humain peut jouer
     const canPlayerPlay = game.playerHand.length > 0 && game.stones.some(s => !s.owner && s.player.length < 3);
@@ -405,17 +429,17 @@ function finalizeGame() {
   for (let i = 0; i < 9; i++) {
     if (canClaimStone(game.stones, i, 'player', game.playerHand)) {
       game.stones[i].owner = 'player';
+      if (checkAndHandleEnd()) return;
     }
     if (canClaimStone(game.stones, i, 'ai', game.aiHand)) {
       game.stones[i].owner = 'ai';
+      if (checkAndHandleEnd()) return;
     }
   }
-  if (!checkAndHandleEnd()) {
-    game.winner = 'draw';
-    setStatus("Les rendez-vous sont terminés, mais aucun récit n'a réuni cinq souvenirs ou trois voisins. Les deux histoires restent ouvertes.");
-    render();
-    showEndDialog('draw');
-  }
+  game.winner = 'draw';
+  setStatus("Les rendez-vous sont terminés, mais aucun récit n'a réuni cinq souvenirs ou trois voisins. Les deux histoires restent ouvertes.");
+  render();
+  showEndDialog('draw');
 }
 
 function victoryReason(side) {
