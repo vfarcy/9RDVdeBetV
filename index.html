@@ -242,12 +242,14 @@
     .example strong { color: var(--burgundy); }
     #board {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
+      grid-template-columns: repeat(9, minmax(0, 1fr));
       gap: 9px;
       width: 100%;
       max-width: 1180px;
     }
+    .board-order-note { display: none; }
     .stone {
+      min-width: 0;
       background: linear-gradient(165deg, #fffdfa 0%, #faeee7 100%);
       border: 2px solid #ead7d2;
       border-radius: 14px;
@@ -272,6 +274,7 @@
     .slot {
       display: flex;
       flex-direction: column;
+      min-width: 0;
       gap: 4px;
       min-height: 98px;
       justify-content: flex-end;
@@ -331,6 +334,9 @@
     }
     .fragment-mark { color: var(--fragment-color); font-size: .9rem; line-height: 1; }
     .fragment-family { color: var(--fragment-color); font-size: .75rem; }
+    .slot .letter-fragment, .slot .fragment-family { min-width: 0; }
+    .slot .fragment-family { overflow-wrap: anywhere; }
+    .slot .fragment-intensity { flex-shrink: 0; }
     .fragment-intensity {
       display: grid;
       place-items: center;
@@ -449,17 +455,52 @@
       header { align-items: flex-start; gap: 14px; }
       .controls { max-width: 330px; }
       #board {
-        grid-template-columns: repeat(9, 112px);
-        overflow-x: auto;
-        justify-content: start;
-        padding: 0 2px 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
       }
+      .board-order-note {
+        display: block;
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: .75rem;
+        text-align: center;
+      }
+      button.play-card-btn, button.claim-btn { min-height: 44px; padding: 4px 2px; }
+      #turn-actions {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        padding: 4px;
+        border-radius: 10px;
+        background: #fffdf9;
+      }
+      #player-area {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        width: 100%;
+        max-width: 620px;
+        margin-top: 8px;
+        padding: 8px 4px;
+        background: #fffdf9;
+      }
+      #hand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; width: 100%; }
+      #hand .hand-fragment { width: 100%; min-width: 0; min-height: 72px; gap: 3px; padding: 4px 1px; }
+      #hand .hand-fragment .fragment-family { font-size: .65rem; overflow-wrap: anywhere; }
+      #player-area .stats { display: none; }
     }
     @media (max-width: 620px) {
+      body { padding: 8px; }
       header { flex-direction: column; }
       .controls { justify-content: flex-start; max-width: none; }
-      #hand .hand-fragment { width: 68px; min-height: 86px; }
-      #player-area { width: 100%; }
+      #board { gap: 4px; }
+      .stone { min-height: 0; padding: 5px 3px; border-radius: 10px; }
+      .stone-center { flex: 1; }
+      .slot { min-height: 32px; padding: 3px; }
+      .slot .letter-fragment { gap: 2px; padding: 3px 2px; }
+      .slot .fragment-mark { display: none; }
+      .slot .fragment-family { font-size: .68rem; overflow-wrap: anywhere; }
+      .slot .fragment-intensity { flex: 0 0 18px; }
       .quick-rules { grid-template-columns: 1fr; }
       .first-move { grid-template-columns: 1fr; }
       .first-move-arrow { transform: rotate(90deg); text-align: center; }
@@ -512,6 +553,7 @@
     <button class="secondary-button" id="btn-hint" type="button">Conseil</button>
     <button id="btn-finish-turn" hidden>Terminer mon tour</button>
   </div>
+  <p class="board-order-note">Les rendez-vous se suivent par numéro, même d’une ligne à l’autre.</p>
   <div id="board"></div>
 
   <div id="player-area">
@@ -783,7 +825,7 @@
     Déployé le <time id="build-deployed">—</time>
   </footer>
 
-  <script src="build-info.js?v=21"></script>
-  <script type="module" src="app.js?v=21"></script>
+  <script src="build-info.js?v=22"></script>
+  <script type="module" src="app.js?v=22"></script>
 </body>
 </html>

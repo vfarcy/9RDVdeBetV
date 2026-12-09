@@ -320,7 +320,7 @@ function render() {
     button.setAttribute('aria-label', `Fragment de lettre : ${COLORS[cardColor(cardId)].name}, intensité ${cardValue(cardId)}`);
     button.setAttribute('aria-pressed', String(selected));
     button.dataset.handIndex = idx;
-    button.onclick = () => {
+    button.onclick = (event) => {
       if (game.winner || game.turn !== 'player' || game.awaitingEndTurn) return;
       if (hintWorker || game.suggestedStoneIdx !== null) {
         cancelHint();
@@ -329,10 +329,10 @@ function render() {
       game.selectedCardIdx = (game.selectedCardIdx === idx) ? null : idx;
       const cardSelected = game.selectedCardIdx !== null;
       render();
-      if (cardSelected) {
+      if (cardSelected && event.detail === 0) {
         document.querySelector('#board [data-play]')?.focus();
       } else {
-        handEl.querySelector(`[data-hand-index="${idx}"]`)?.focus();
+        handEl.querySelector(`[data-hand-index="${idx}"]`)?.focus({ preventScroll: true });
       }
     };
     handEl.appendChild(button);
@@ -452,6 +452,9 @@ function requestHint() {
       `Conseil : fragment ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx].name}. ${reason}`
     );
     render();
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      document.getElementById('status').scrollIntoView({ block: 'start' });
+    }
   };
   worker.onerror = () => handleHintError(worker);
   worker.onmessageerror = () => handleHintError(worker);

@@ -17,7 +17,7 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 ## Fonctionnalités
 
 - Histoire romantique à deux voix : B. et V. composent chacun leur version des neuf rendez-vous.
-- Plateau responsive de neuf rendez-vous nommés.
+- Plateau responsive de neuf rendez-vous nommés : jusqu'à 900 px, ils sont regroupés par trois dans l'ordre des numéros, y compris d'une ligne à l'autre ; la main et les actions du tour restent accessibles pendant le défilement.
 - 54 fragments de lettres répartis en six émotions, chacune disponible à neuf intensités.
 - Fond des cartes légèrement teinté selon la couleur de leur émotion.
 - Courtes phrases narratives propres aux rendez-vous et aux souvenirs scellés.

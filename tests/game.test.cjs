@@ -21,7 +21,8 @@ class Element {
   setAttribute() {}
   addEventListener() {}
   querySelector() { return null; }
-  focus() {}
+  focus(options) { this.focused = true; this.focusOptions = options; }
+  scrollIntoView(options) { this.scrollOptions = options; }
   showModal() { this.open = true; }
   close() { this.open = false; }
 }
@@ -51,7 +52,8 @@ function createApp() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2 ** 32;
   };
-  const context = vm.createContext({ document, window: {}, Worker, URL, Intl, Math: math });
+  const window = { matchMedia: () => ({ matches: false }) };
+  const context = vm.createContext({ document, window, Worker, URL, Intl, Math: math });
   const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8')
     .replaceAll('export ', '')
     .replaceAll('import.meta.url', '"http://localhost/app.js"');
@@ -63,6 +65,8 @@ function createApp() {
       get hintWorker() { return hintWorker; },
       get gameId() { return gameId; },
       getElement: id => document.getElementById(id),
+      getDocument: () => document,
+      getWindow: () => window,
       startNewGame, evaluateCombo, canClaimStone, checkWinner, render, renderLetterFragment,
       playPlayerCard, claimByPlayer, finishPlayerTurn, handleAiMessage, requestHint
     };
@@ -126,6 +130,26 @@ test('letter fragments render their emotion, intensity, and accessible descripti
   api.render();
   assert.match(api.getElement('board').children[0].innerHTML, /V\. répond par un sourire qui reste/);
   assert.match(api.getElement('board').children[6].innerHTML, /ce qu’elle gardait en silence/);
+});
+
+test('selecting a fragment keeps pointer users in place and guides keyboard users to the board', () => {
+  const api = createApp();
+  const hand = api.getElement('hand');
+  const playButton = new Element();
+  hand.querySelector = selector =>
+    hand.children.find(child => selector === `[data-hand-index="${child.dataset.handIndex}"]`);
+  api.getDocument().querySelector = selector =>
+    selector === '#board [data-play]' ? playButton : null;
+
+  hand.children[0].onclick({ detail: 1 });
+  assert.equal(api.game.selectedCardIdx, 0);
+  assert.equal(hand.children[0].focused, true);
+  assert.equal(hand.children[0].focusOptions.preventScroll, true);
+  assert.equal(playButton.focused, undefined);
+
+  hand.children[1].onclick({ detail: 0 });
+  assert.equal(api.game.selectedCardIdx, 1);
+  assert.equal(playButton.focused, true);
 });
 
 test('all distinct three-card combinations agree with the reference and the worker', () => {
@@ -350,6 +374,7 @@ test('hint uses only player-visible information and suggests without playing', (
   game.stones[2] = { player: [6, 7, 8], ai: [], owner: 'player', firstToThree: 'player' };
   api.game = game;
   api.getElement('ai-time').value = '900';
+  api.getWindow().matchMedia = query => ({ matches: query === '(max-width: 900px)' });
   api.requestHint();
   const worker = api.hintWorker;
   const message = worker.messages[0];
@@ -374,6 +399,7 @@ test('hint uses only player-visible information and suggests without playing', (
   assert.deepEqual(game.playerHand, [18, 19]);
   assert.deepEqual(game.stones[0].player, [0]);
   assert.match(api.getElement('status').textContent, /Conseil.*rendez-vous 1.*Amorce une suite d’intensités consécutives/);
+  assert.equal(api.getElement('status').scrollOptions.block, 'start');
 });
 
 test('hint is cancelled on a move or a new game and stale results are ignored', () => {
@@ -401,6 +427,16 @@ test('hint is cancelled on a move or a new game and stale results are ignored', 
   oldGameWorker.onmessage({ data: { type: 'MOVE', gameId: oldGameId, cardId: oldCard, stoneIdx: 0 } });
   assert.equal(api.game.suggestedStoneIdx, null);
   assert.equal(api.game.selectedCardIdx, null);
+});
+
+test('a desktop hint does not scroll the page', () => {
+  const api = createApp();
+  api.requestHint();
+  api.hintWorker.onmessage({ data: {
+    type: 'MOVE', gameId: api.gameId, cardId: api.game.playerHand[0], stoneIdx: 0,
+    reason: 'Ouvre un nouveau rendez-vous.'
+  } });
+  assert.equal(api.getElement('status').scrollOptions, undefined);
 });
 
 test('a failed hint reports the error without ending the game', () => {
