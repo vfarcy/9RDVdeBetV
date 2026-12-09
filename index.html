@@ -652,17 +652,51 @@
         que B. peut revendiquer.
       </p>
       <p>
-        B. peut sceller un rendez-vous dès qu'elle y a posé trois fragments. Si V. a déjà posé les siens,
-        le jeu compare directement les deux preuves. Sinon, il teste toutes les complétions possibles
-        de la preuve de V. avec les fragments qui ne sont pas encore visibles sur le plateau, qu'ils
-        soient en main ou dans la réserve. Si l'une de ces complétions peut battre la preuve de B.,
-        le scellement doit attendre.
+        B. peut sceller un rendez-vous dès qu'elle y a posé trois fragments et que V. ne peut
+        plus la battre. Si V. a déjà posé ses trois fragments, le jeu compare directement les deux preuves.
+        Sinon, il doit être certain que <strong>aucun fragment que V. pourrait encore poser</strong> ne
+        permet de faire mieux.
+      </p>
+      <p>
+        <strong>Point important :</strong> pour cette vérification, seuls comptent les fragments
+        <strong>visibles sur le plateau</strong> (tous rendez-vous confondus, scellés ou non). Un fragment
+        absent du plateau est considéré comme possible pour V., <strong>même s'il est dans votre propre main</strong> :
+        comme dans la règle originale, on n'utilise pas ce que l'on est seul à savoir. Cela rend le scellement
+        anticipé plus rare, mais toujours équitable.
       </p>
       <ul>
-        <li>Les fragments en main ou dans la réserve ne forment pas encore une preuve, mais restent des possibilités pour V.</li>
-        <li>Si aucune combinaison possible n'est plus forte, B. peut sceller le souvenir.</li>
         <li>À rang et total identiques, la première preuve de trois fragments achevée l'emporte.</li>
+        <li>Si V. a déjà trois fragments, on compare simplement : la meilleure preuve l'emporte.</li>
       </ul>
+
+      <h3>Exemples concrets</h3>
+      <ol>
+        <li>
+          <strong>Comparaison directe.</strong> B. a posé Passion 7-8-9 (suite de même couleur, la plus forte
+          famille) sur un rendez-vous où V. a déjà trois fragments qui ne forment qu'une suite simple.
+          Dès que B. dépose son dernier fragment, le bouton <strong>Sceller ce souvenir</strong> apparaît.
+        </li>
+        <li>
+          <strong>Scellement avant que V. ait fini.</strong> B. a posé Passion 8-9-10, la plus forte suite de même couleur
+          possible, et V. n'a posé qu'un fragment. Aucune combinaison ne peut la dépasser : B. peut sceller
+          tout de suite, sans attendre que V. ait fini.
+        </li>
+        <li>
+          <strong>Scellement refusé.</strong> B. a posé Tendresse 4-5-6 et V. a déjà posé Tendresse 7. Tant que Tendresse 8
+          et 9 sont encore absents du plateau, V. peut former Tendresse 7-8-9, plus forte : le bouton n'apparaît pas.
+          Même si B. tient Tendresse 8 en main, cela ne change rien tant qu'il n'est pas posé. Si Tendresse 8 ou 9 devient
+          visible sur le plateau, V. ne peut plus faire mieux et B. peut sceller.
+        </li>
+        <li>
+          <strong>Égalité.</strong> B. a posé Confiance 2, Passion 4 et Tendresse 6 (total 12, sans combinaison), puis V. complète
+          Admiration 1, Promesse 5 et Confiance 6 (total 12) après elle : la première preuve achevée gagne, donc B. scelle.
+          Si V. avait fini en premier, ce serait à V.
+        </li>
+      </ol>
+      <p>
+        Si aucun bouton n'apparaît après votre dépôt, aucun rendez-vous n'est sûr : terminez simplement votre tour,
+        vous pourrez sceller plus tard, par exemple quand de nouveaux fragments seront devenus visibles.
+      </p>
 
       <h3>Ordre complet d'un tour</h3>
       <ol>
@@ -729,7 +763,7 @@
     Déployé le <time id="build-deployed">—</time>
   </footer>
 
-  <script src="build-info.js?v=18"></script>
-  <script type="module" src="app.js?v=18"></script>
+  <script src="build-info.js?v=19"></script>
+  <script type="module" src="app.js?v=19"></script>
 </body>
 </html>
