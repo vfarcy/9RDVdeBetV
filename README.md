@@ -28,7 +28,7 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 - Trois temps de réflexion dans les options avancées : 400 ms, 900 ms (par défaut) ou 1,8 s.
 - Trois niveaux de difficulté indépendants du temps de réflexion, et un conseil facultatif pour B avec un motif tactique lié au coup suggéré.
 - Web Worker pour garder l'interface réactive pendant les simulations.
-- Commandes utilisables au clavier pour sélectionner un fragment, le déposer et sceller un rendez-vous.
+- Navigation au clavier avec les commandes natives des boutons : Tabulation, Entrée et Espace.
 - Règles intégrées avec résumé rapide, exemple du premier coup, classement et comparaisons des preuves.
 - Écran de résultat avec score B./V., explication de la victoire, revanche et consultation du plateau final.
 - Pied de page indiquant le numéro de build et les horodatages enregistrés dans `build-info.js`.
@@ -45,6 +45,17 @@ Si un côté ne peut pas déposer de fragment, il passe son tour. Si aucun côt�
 En cas d'erreur de l'IA, la partie est interrompue sans être déclarée nulle ; une nouvelle histoire peut être lancée.
 
 Chaque rendez-vous accepte au maximum trois fragments de B. et trois fragments de V. Une fois scellé, il ne peut plus recevoir de fragment.
+
+### Jouer au clavier
+
+- Utilisez **Tabulation** pour passer d'une commande à l'autre et **Maj + Tabulation** pour revenir en arrière.
+- Appuyez sur **Entrée** ou **Espace** pour sélectionner un fragment ou activer un bouton.
+- Après sélection d'un fragment, le focus passe au premier bouton « Déposer ici ». Utilisez Tabulation pour choisir un autre rendez-vous, puis activez son bouton.
+- Après le dépôt, utilisez Tabulation pour atteindre les boutons « Sceller ce souvenir » disponibles et, si nécessaire, « Terminer mon tour ».
+- Après un dépôt ou un scellement, le focus peut être réinitialisé : reprenez la navigation avec Tabulation.
+- Pour fermer les règles, atteignez le bouton « Fermer » et activez-le.
+
+Il n'y a pas de raccourcis clavier dédiés aux numéros de rendez-vous ou aux fragments.
 
 ### Classement des preuves
 
