@@ -76,8 +76,8 @@ function createWorker(clock = { now: () => 0 }, random = Math.random) {
   math.random = random;
   const context = vm.createContext({ self, performance: clock, Math: math });
   vm.runInContext(fs.readFileSync(path.join(root, 'ai.worker.js'), 'utf8') +
-    '\nglobalThis.evaluate = eval3; globalThis.choose = chooseMove;', context);
-  return { self, evaluate: context.evaluate, choose: context.choose };
+    '\nglobalThis.evaluate = eval3; globalThis.choose = chooseMove; globalThis.explain = explainMove;', context);
+  return { self, evaluate: context.evaluate, choose: context.choose, explain: context.explain };
 }
 
 function stone() {
@@ -288,8 +288,33 @@ test('worker simulations return a legal move without claiming before playing', (
   assert.ok(result.simCount > 0);
   assert.ok([9, 10].includes(result.cardId));
   assert.notEqual(result.stoneIdx, 0);
+  assert.match(result.reason, /Ouvre un nouveau rendez-vous/);
   assert.equal(result.claimsBefore, undefined);
   assert.equal(stones[0].owner, null);
+});
+
+test('move explanations identify completed formations, threats, and setup', () => {
+  const worker = createWorker();
+  const formations = [
+    { cards: [6, 7], cardId: 8, name: 'Déclaration en harmonie' },
+    { cards: [0, 9], cardId: 18, name: 'Trois cœurs à l’unisson' },
+    { cards: [0, 1], cardId: 3, name: 'Un même sentiment' },
+    { cards: [0, 10], cardId: 20, name: 'Élan grandissant' },
+    { cards: [0, 10], cardId: 21, name: 'Paroles sincères' }
+  ];
+  for (const { cards, cardId, name } of formations) {
+    const stones = Array.from({ length: 9 }, stone);
+    stones[0].ai = cards;
+    assert.ok(worker.explain(cardId, 0, stones).includes(name));
+  }
+
+  const stones = Array.from({ length: 9 }, stone);
+  stones[1].player = [0, 1];
+  assert.match(worker.explain(18, 1, stones), /Conteste un rendez-vous où V\. a déjà posé deux fragments/);
+
+  stones[2].ai = [0];
+  assert.match(worker.explain(1, 2, stones), /Amorce une combinaison dans la même émotion/);
+  assert.match(worker.explain(18, 2, stones), /Prépare un trio d’intensités identiques/);
 });
 
 test('difficulty levels select from the intended ranked candidate sets', () => {
@@ -339,7 +364,8 @@ test('hint uses only player-visible information and suggests without playing', (
   assert.equal(message.stones[2].firstToThree, 'ai');
   assert.equal(api.getElement('btn-hint').disabled, true);
   worker.onmessage({ data: {
-    type: 'MOVE', gameId: api.gameId, cardId: 19, stoneIdx: 0
+    type: 'MOVE', gameId: api.gameId, cardId: 19, stoneIdx: 0,
+    reason: 'Amorce une suite d’intensités consécutives.'
   } });
   assert.equal(worker.terminated, true);
   assert.equal(api.hintWorker, null);
@@ -347,7 +373,7 @@ test('hint uses only player-visible information and suggests without playing', (
   assert.equal(game.suggestedStoneIdx, 0);
   assert.deepEqual(game.playerHand, [18, 19]);
   assert.deepEqual(game.stones[0].player, [0]);
-  assert.match(api.getElement('status').textContent, /Conseil.*rendez-vous 1/);
+  assert.match(api.getElement('status').textContent, /Conseil.*rendez-vous 1.*Amorce une suite d’intensités consécutives/);
 });
 
 test('hint is cancelled on a move or a new game and stale results are ignored', () => {

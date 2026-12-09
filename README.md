@@ -25,7 +25,7 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 - Revendication et scellement mathématique des rendez-vous.
 - Dénouement lorsque cinq rendez-vous ou trois rendez-vous consécutifs sont scellés.
 - Trois temps de réflexion dans les options avancées : 400 ms, 900 ms (par défaut) ou 1,8 s.
-- Trois niveaux de difficulté indépendants du temps de réflexion, et un conseil facultatif pour B.
+- Trois niveaux de difficulté indépendants du temps de réflexion, et un conseil facultatif pour B avec un motif tactique lié au coup suggéré.
 - Web Worker pour garder l'interface réactive pendant les simulations.
 - Commandes utilisables au clavier pour sélectionner un fragment, le déposer et sceller un rendez-vous.
 - Règles intégrées avec résumé rapide, exemple du premier coup, classement et comparaisons des preuves.
@@ -76,7 +76,7 @@ Le niveau de V. peut être modifié indépendamment du temps de réflexion :
 
 Le temps de réflexion se règle dans **Options avancées**. Un temps plus long permet davantage de simulations, sans garantir un meilleur coup ; en Découverte, le choix de V. reste aléatoire.
 
-Le bouton **Conseil** suggère un fragment de B. et un rendez-vous, sans jouer à sa place. Il utilise le temps de réflexion choisi et le niveau Confirmé, sans connaître la main de V. Le conseil reste une estimation et ne garantit pas la victoire.
+Le bouton **Conseil** suggère un fragment de B. et un rendez-vous, sans jouer à sa place. Il indique aussi un motif tactique observable : formation complétée, combinaison amorcée ou rendez-vous contesté. Il utilise le temps de réflexion choisi et le niveau Confirmé, sans connaître la main de V. Le conseil et son motif restent une estimation et ne garantissent pas la victoire.
 
 ## Installation et lancement local
 

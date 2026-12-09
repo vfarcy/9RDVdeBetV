@@ -109,6 +109,36 @@ function chooseMove(moves, difficulty) {
   throw new Error(`Unknown difficulty: ${difficulty}`);
 }
 
+function explainMove(cardId, stoneIdx, stones) {
+  const stone = stones[stoneIdx];
+  if (stone.ai.length === 2) {
+    const score = eval3(stone.ai[0], stone.ai[1], cardId);
+    const formation = score >= 400 ? 'Déclaration en harmonie'
+      : score >= 300 ? 'Trois cœurs à l’unisson'
+        : score >= 200 ? 'Un même sentiment'
+          : score >= 100 ? 'Élan grandissant'
+            : 'Paroles sincères';
+    return `Complète la preuve « ${formation} » sur ce rendez-vous.`;
+  }
+
+  if (stone.player.length === 2) {
+    return 'Conteste un rendez-vous où V. a déjà posé deux fragments.';
+  }
+
+  if (stone.ai.length === 1) {
+    const existingCard = stone.ai[0];
+    const sameEmotion = Math.floor(existingCard / 9) === Math.floor(cardId / 9);
+    const sameIntensity = existingCard % 9 === cardId % 9;
+    const consecutive = Math.abs(existingCard % 9 - cardId % 9) === 1;
+    if (sameEmotion) return 'Amorce une combinaison dans la même émotion.';
+    if (sameIntensity) return 'Prépare un trio d’intensités identiques.';
+    if (consecutive) return 'Amorce une suite d’intensités consécutives.';
+    return 'Renforce un rendez-vous où vous avez déjà posé un fragment.';
+  }
+
+  return 'Ouvre un nouveau rendez-vous où vous garderez plusieurs options.';
+}
+
 function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs, difficulty = 'expert') {
   const deadline = performance.now() + timeBudgetMs;
   const seen = new Uint8Array(54);
@@ -233,7 +263,8 @@ function computeBestMove(aiHand, stones, deckCount, playerHandSize, timeBudgetMs
   return {
     stoneIdx: best.stoneIdx,
     cardId: best.cardId,
-    simCount
+    simCount,
+    reason: explainMove(best.cardId, best.stoneIdx, stones)
   };
 }
 

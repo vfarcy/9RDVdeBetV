@@ -435,19 +435,22 @@ function requestHint() {
   }));
   worker.onmessage = event => {
     if (hintWorker !== worker) return;
-    const { type, gameId: resultGameId, cardId, stoneIdx } = event.data;
+    const { type, gameId: resultGameId, cardId, stoneIdx, reason } = event.data;
     const cardIdx = game.playerHand.indexOf(cardId);
     const stone = game.stones[stoneIdx];
     if (type !== 'MOVE' || resultGameId !== gameId || game.winner ||
         game.turn !== 'player' || game.awaitingEndTurn ||
-        cardIdx === -1 || !stone || stone.owner !== null || stone.player.length >= 3) {
+        cardIdx === -1 || !stone || stone.owner !== null || stone.player.length >= 3 ||
+        typeof reason !== 'string' || reason.length === 0) {
       handleHintError(worker);
       return;
     }
     cancelHint();
     game.selectedCardIdx = cardIdx;
     game.suggestedStoneIdx = stoneIdx;
-    setStatus(`Conseil : fragment ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx].name}.`);
+    setStatus(
+      `Conseil : fragment ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} au rendez-vous ${stoneIdx + 1} — ${RENDEZVOUS[stoneIdx].name}. ${reason}`
+    );
     render();
   };
   worker.onerror = () => handleHintError(worker);
