@@ -152,6 +152,59 @@ test('selecting a fragment keeps pointer users in place and guides keyboard user
   assert.equal(playButton.focused, true);
 });
 
+test('selected fragments show playable destinations and explain unavailable ones', () => {
+  const api = createApp();
+  const game = state();
+  game.playerHand = [18];
+  game.aiHand = [20];
+  game.stones[1].owner = 'player';
+  game.stones[2].owner = 'ai';
+  game.stones[3].player = [0, 1, 2];
+  game.stones[4].ai = [9, 10, 11];
+  api.game = game;
+  api.render();
+
+  const board = api.getElement('board');
+  assert.doesNotMatch(board.children[1].innerHTML, /Indisponible/);
+  api.getElement('hand').children[0].onclick({ detail: 1 });
+  assert.match(api.getElement('status').textContent, /sélectionné.*rendez-vous disponible/);
+  assert.match(board.children[0].className, /\bplayable\b/);
+  assert.match(board.children[0].innerHTML, /data-play="0"/);
+  assert.match(board.children[1].innerHTML, /Indisponible : déjà scellé par B\.<\/span>/);
+  assert.match(board.children[2].innerHTML, /Indisponible : déjà scellé par V\.<\/span>/);
+  assert.match(board.children[3].innerHTML, /Indisponible : vos trois fragments sont déjà posés\.<\/span>/);
+  assert.match(board.children[3].className, /\bunavailable\b/);
+  assert.doesNotMatch(board.children[3].innerHTML, /data-play=/);
+  assert.match(board.children[4].className, /\bplayable\b/);
+  api.playPlayerCard(3);
+  assert.equal(game.selectedCardIdx, 0);
+  assert.deepEqual(game.playerHand, [18]);
+
+  api.getElement('hand').children[0].onclick({ detail: 1 });
+  assert.equal(game.selectedCardIdx, null);
+  assert.doesNotMatch(board.children[1].innerHTML, /Indisponible/);
+  assert.doesNotMatch(board.children[0].className, /\bplayable\b/);
+  assert.match(api.getElement('status').textContent, /choisissez un fragment/);
+});
+
+test('destination guidance is hidden outside the player placement phase', () => {
+  const api = createApp();
+  const game = state();
+  game.playerHand = [18];
+  game.selectedCardIdx = 0;
+  game.stones[0].owner = 'ai';
+  api.game = game;
+  for (const phase of ['ai', 'claim', 'finished']) {
+    game.turn = phase === 'ai' ? 'ai' : 'player';
+    game.awaitingEndTurn = phase === 'claim';
+    game.winner = phase === 'finished' ? 'player' : null;
+    api.render();
+    const board = api.getElement('board');
+    assert.doesNotMatch(board.children[0].innerHTML, /Indisponible/);
+    assert.doesNotMatch(board.children[1].className, /\bplayable\b/);
+  }
+});
+
 test('all distinct three-card combinations agree with the reference and the worker', () => {
   const { evaluateCombo } = createApp();
   const worker = createWorker();
@@ -396,6 +449,8 @@ test('hint uses only player-visible information and suggests without playing', (
   assert.equal(api.hintWorker, null);
   assert.equal(game.selectedCardIdx, 1);
   assert.equal(game.suggestedStoneIdx, 0);
+  assert.match(api.getElement('board').children[0].className, /\bplayable\b.*\bsuggested\b/);
+  assert.match(api.getElement('board').children[2].innerHTML, /Indisponible : déjà scellé par B\./);
   assert.deepEqual(game.playerHand, [18, 19]);
   assert.deepEqual(game.stones[0].player, [0]);
   assert.match(api.getElement('status').textContent, /Conseil.*rendez-vous 1.*Amorce une suite d’intensités consécutives/);

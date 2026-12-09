@@ -252,12 +252,17 @@ function render() {
 
   const boardEl = document.getElementById('board');
   boardEl.innerHTML = '';
+  const choosingDestination = !game.winner && game.turn === 'player' &&
+    !game.awaitingEndTurn && game.selectedCardIdx !== null;
 
   game.stones.forEach((stone, idx) => {
     const div = document.createElement('div');
-    const isPlayable = !game.winner && game.turn === 'player' && !game.awaitingEndTurn && !stone.owner && stone.player.length < 3 && game.selectedCardIdx !== null;
+    const isPlayable = choosingDestination && !stone.owner && stone.player.length < 3;
+    const unavailableReason = !choosingDestination || isPlayable ? '' : stone.owner
+      ? `déjà scellé par ${stone.owner === 'player' ? 'B.' : 'V.'}`
+      : 'vos trois fragments sont déjà posés.';
     const suggested = isPlayable && game.suggestedStoneIdx === idx;
-    div.className = `stone ${stone.owner ? 'won-' + stone.owner : ''} ${isPlayable ? 'playable' : ''} ${suggested ? 'suggested' : ''}`;
+    div.className = `stone ${stone.owner ? 'won-' + stone.owner : ''} ${isPlayable ? 'playable' : ''} ${unavailableReason ? 'unavailable' : ''} ${suggested ? 'suggested' : ''}`;
 
     const claimable = !game.winner && game.turn === 'player' && game.awaitingEndTurn &&
       canClaimStone(game.stones, idx, 'player');
@@ -275,6 +280,7 @@ function render() {
         ${stone.owner ? (stone.owner === 'player' ? '💕 B.' : '💌 V.') : '♡ À écrire'}
         ${suggested ? '<span class="hint-label">Conseillé</span>' : ''}
         ${isPlayable ? `<button type="button" class="play-card-btn" data-play="${idx}" aria-label="Déposer le fragment sélectionné au rendez-vous ${idx + 1} : ${RENDEZVOUS[idx].name}">Déposer ici</button>` : ''}
+        ${unavailableReason ? `<span class="availability-label">Indisponible : ${unavailableReason}</span>` : ''}
         ${claimable ? `<button class="claim-btn" data-claim="${idx}">Sceller ce souvenir</button>` : ''}
       </div>
       <div class="slot player-slot">
@@ -324,10 +330,12 @@ function render() {
       if (game.winner || game.turn !== 'player' || game.awaitingEndTurn) return;
       if (hintWorker || game.suggestedStoneIdx !== null) {
         cancelHint();
-        setStatus("À vous, B. : choisissez un fragment de lettre pour écrire le prochain souvenir.");
       }
       game.selectedCardIdx = (game.selectedCardIdx === idx) ? null : idx;
       const cardSelected = game.selectedCardIdx !== null;
+      setStatus(cardSelected
+        ? `Fragment ${COLORS[cardColor(cardId)].name} ${cardValue(cardId)} sélectionné : déposez-le sur un rendez-vous disponible.`
+        : "À vous, B. : choisissez un fragment de lettre pour écrire le prochain souvenir.");
       render();
       if (cardSelected && event.detail === 0) {
         document.querySelector('#board [data-play]')?.focus();

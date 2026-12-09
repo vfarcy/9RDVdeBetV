@@ -22,6 +22,7 @@ Il s'agit d'une expérience **solo**, où V. est incarné localement par une IA,
 - Fond des cartes légèrement teinté selon la couleur de leur émotion.
 - Courtes phrases narratives propres aux rendez-vous et aux souvenirs scellés.
 - Main de six fragments, complétée après la phase de scellement lorsque des fragments restent dans la réserve.
+- Après sélection d'un fragment, rendez-vous jouables mis en évidence et motif indiqué pour les rendez-vous indisponibles.
 - Revendication et scellement mathématique des rendez-vous.
 - Dénouement lorsque cinq rendez-vous ou trois rendez-vous consécutifs sont scellés.
 - Trois temps de réflexion dans les options avancées : 400 ms, 900 ms (par défaut) ou 1,8 s.
